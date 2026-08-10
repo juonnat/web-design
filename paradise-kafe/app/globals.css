@@ -156,25 +156,13 @@ body {
 }
 
 /* ---------------------------------------------------------------------
-   Ambient video hero (home page only). Oven/kitchen-warm motion system —
-   breathing background scale, bottom-only blur, liquid-glass CTAs, and a
-   staggered blur-fade-up entrance. Recolored to Paradise's own forest /
-   terracotta / cream tokens rather than copied wholesale.
+   Scroll-scrubbed video hero (home page only). The background video's
+   playback position is tied to scroll progress through a tall pinned
+   section (see Hero.tsx / ScrollScrubVideo.tsx) rather than looping on
+   its own. Bottom-only blur, liquid-glass CTAs, and a staggered
+   blur-fade-up entrance layer on top, recolored to Paradise's own
+   forest / terracotta / cream tokens.
 --------------------------------------------------------------------- */
-
-@keyframes warm-drift {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.05);
-  }
-}
-
-.warm-drift {
-  animation: warm-drift 22s ease-in-out infinite;
-}
 
 @keyframes blur-fade-up {
   from {
@@ -209,7 +197,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .warm-drift,
   .animate-float-slow {
     animation: none;
   }
