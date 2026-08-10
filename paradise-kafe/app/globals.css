@@ -208,6 +208,15 @@ body {
   mix-blend-mode: screen;
 }
 
+/* Guarantees the cream text block stays legible no matter which frame the
+   scroll-scrubbed video happens to be on — the baked hero-blur-fade image
+   is transparent over roughly the top half, so a light frame (e.g. the
+   white flowers) there leaves cream text with almost no contrast. This is
+   a permanent gradient, not tied to any one frame's colors. */
+.hero-contrast-scrim {
+  background: linear-gradient(180deg, transparent 0%, transparent 28%, rgba(16, 9, 4, 0.4) 58%, rgba(16, 9, 4, 0.68) 100%);
+}
+
 /* Frosted pill/button surface used on the hero's secondary CTA. */
 .liquid-glass {
   background: rgba(255, 255, 255, 0.01);

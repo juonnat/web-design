@@ -29,6 +29,7 @@ export function Hero() {
             the blurred image fully opaque and hiding the video under it entirely.
             Baking the fade into the image's own alpha channel needs no filter or
             mask support at runtime — just ordinary image transparency. */}
+        <div className="hero-contrast-scrim pointer-events-none absolute inset-0 z-[1]" aria-hidden />
         <div
           className="pointer-events-none absolute inset-0 z-[1] bg-cover bg-center"
           style={{ backgroundImage: "url(/hero-blur-fade.webp)" }}
