@@ -1,0 +1,156 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------
+   PARADISE KAFE design tokens.
+
+   Real Bethlehem, PA cafe — nature-themed interior, greenery draped
+   from the ceiling, live-edge wood counter, lounge seating. The brand
+   here is the client's own (botanical/greenhouse warmth), not the
+   repo's default dark house style — deep greens, warm cream, terracotta
+   and wood tones instead. Structure stays disciplined: mobile-first,
+   generous negative space, motion with real weight, always legible
+   under prefers-reduced-motion.
+--------------------------------------------------------------------- */
+
+:root {
+  --canvas: #f7f1e1;
+  --surface: #efe4c8;
+  --surface-raised: #e6d7ae;
+  --ink: #23301c;
+  --mute: #6b6350;
+  --line: rgba(35, 48, 28, 0.16);
+
+  --forest: #33512c;
+  --forest-dim: #24391f;
+  --terracotta: #c1613f;
+  --terracotta-dim: #a44f31;
+  --wood: #8a5a34;
+  --on-forest: #f7f1e1;
+  --on-terracotta: #f7f1e1;
+
+  --pad: clamp(20px, 5vw, 80px);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+
+  --color-forest: var(--forest);
+  --color-forest-dim: var(--forest-dim);
+  --color-terracotta: var(--terracotta);
+  --color-terracotta-dim: var(--terracotta-dim);
+  --color-wood: var(--wood);
+  --color-on-forest: var(--on-forest);
+  --color-on-terracotta: var(--on-terracotta);
+
+  --font-heading: var(--font-fraunces);
+  --font-sans: var(--font-nunito);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--canvas);
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+/* Elegant serif headline voice. */
+.voice-heading {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+}
+
+/* Rounded-sans label voice for nav, buttons, kickers, prices. */
+.voice-label {
+  font-family: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+}
+
+/* Mixed-case body/description voice. */
+.voice-body {
+  font-family: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.section {
+  width: 100%;
+  padding-inline: var(--pad);
+}
+
+:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-up {
+  animation: fade-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.reveal.is-visible {
+  animation: fade-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+}
+
+/* Soft leafy texture, used sparingly behind placeholder photography and
+   large void space — never as a loud full-bleed pattern. */
+.leaf-texture {
+  background-image: radial-gradient(circle at 20% 20%, rgba(51, 81, 44, 0.08), transparent 55%),
+    radial-gradient(circle at 80% 75%, rgba(193, 97, 63, 0.08), transparent 50%);
+}
