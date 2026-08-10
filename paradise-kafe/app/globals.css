@@ -207,9 +207,13 @@ body {
    underneath it: a real backdrop-filter here (live-sampling the video on
    every scroll-driven seek) is expensive GPU compositing that crashes or
    blanks out on real mobile hardware — confirmed by reproducing a headless
-   Chromium renderer crash with backdrop-filter present and not without it. */
+   Chromium renderer crash with backdrop-filter present and not without it.
+   filter and mask-image deliberately live on separate elements (this one
+   masks/clips only) — combining filter with mask-image on one element is a
+   known trouble spot in some engines, and doing so is what made the mask
+   silently no-op on a real device, leaving the blurred image opaque and
+   covering the video across the whole hero instead of just the bottom. */
 .hero-blur-overlay {
-  filter: blur(24px);
   -webkit-mask-image: linear-gradient(to top, black 0%, transparent 47%);
   mask-image: linear-gradient(to top, black 0%, transparent 47%);
 }
