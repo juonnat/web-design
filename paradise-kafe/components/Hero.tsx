@@ -20,7 +20,8 @@ export function Hero() {
         />
 
         <div
-          className="hero-blur-overlay pointer-events-none absolute inset-0 z-[1] backdrop-blur-xl"
+          className="hero-blur-overlay pointer-events-none absolute inset-0 z-[1] scale-110 bg-cover bg-center"
+          style={{ backgroundImage: "url(/greenery.webp)" }}
           aria-hidden
         />
         <div className="hero-crumb-scrim pointer-events-none absolute inset-0 z-[1]" aria-hidden />
