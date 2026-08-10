@@ -31,7 +31,15 @@ export function ScrollScrubVideo({
 
     video.muted = true;
     video.defaultMuted = true;
-    video.pause();
+
+    // iOS Safari won't honor currentTime seeks on a <video> that has never
+    // played — the decode pipeline stays dormant until playback starts at
+    // least once. A muted, inline play immediately followed by pause is
+    // allowed without a user gesture and "wakes up" the decoder so later
+    // seeks actually render, without the video visibly running.
+    video.play()
+      .then(() => video.pause())
+      .catch(() => video.pause());
 
     // Reduced motion: sit on the first frame, no scroll-driven seeking.
     if (reducedMotion) {
@@ -40,6 +48,10 @@ export function ScrollScrubVideo({
     }
 
     let rafId = 0;
+    // Below one video frame's worth of change (assume ~30fps), skip the
+    // seek entirely — redundant seeks are what make scrubbing feel choppy,
+    // since each one is a decode, not a cheap property write.
+    const MIN_DELTA = 1 / 30;
 
     const updateFrame = () => {
       rafId = 0;
@@ -51,7 +63,10 @@ export function ScrollScrubVideo({
       const progress =
         scrollableDistance > 0 ? Math.min(Math.max(-rect.top / scrollableDistance, 0), 1) : 0;
 
-      video.currentTime = progress * duration;
+      const target = progress * duration;
+      if (Math.abs(target - video.currentTime) >= MIN_DELTA) {
+        video.currentTime = target;
+      }
     };
 
     const onScroll = () => {
