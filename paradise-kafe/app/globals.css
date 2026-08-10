@@ -202,8 +202,14 @@ body {
   }
 }
 
-/* Bottom-only blur, no darkening — the warm tones stay rich. */
+/* Bottom-only blur, no darkening — the warm tones stay rich.
+   This blurs a static duplicate of the hero photo, not the live video
+   underneath it: a real backdrop-filter here (live-sampling the video on
+   every scroll-driven seek) is expensive GPU compositing that crashes or
+   blanks out on real mobile hardware — confirmed by reproducing a headless
+   Chromium renderer crash with backdrop-filter present and not without it. */
 .hero-blur-overlay {
+  filter: blur(24px);
   -webkit-mask-image: linear-gradient(to top, black 0%, transparent 47%);
   mask-image: linear-gradient(to top, black 0%, transparent 47%);
 }
