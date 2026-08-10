@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { MapPin, Star } from "lucide-react";
 import { BUSINESS, MAPS_DIRECTIONS_URL } from "@/lib/business";
@@ -14,13 +15,24 @@ export function Hero() {
   return (
     <section id="top" ref={wrapperRef} className="relative" style={{ height: "250vh" }}>
       <div className="sticky top-0 isolate flex h-svh flex-col overflow-hidden">
-        <ScrollScrubVideo
-          key={isMobile ? "mobile" : "desktop"}
-          wrapperRef={wrapperRef}
-          src={isMobile ? "/scrubbable-mobile.mp4" : "/scrubbable.mp4"}
-          poster="/greenery.webp"
-          className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover"
-        />
+        {isMobile ? (
+          <Image
+            src="/greenery.webp"
+            alt=""
+            aria-hidden
+            fill
+            priority
+            sizes="100vw"
+            className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover"
+          />
+        ) : (
+          <ScrollScrubVideo
+            wrapperRef={wrapperRef}
+            src="/scrubbable.mp4"
+            poster="/greenery.webp"
+            className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover"
+          />
+        )}
 
         <div
           className="hero-blur-overlay pointer-events-none absolute inset-0 z-[1] backdrop-blur-xl"
