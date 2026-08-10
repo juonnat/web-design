@@ -14,11 +14,10 @@ function getSnapshot() {
   return window.matchMedia(QUERY).matches;
 }
 
-// Default to the mobile (static-image) rendering on the server and on first
-// paint before hydration confirms the real viewport. Getting this wrong for
-// a desktop visitor just delays the video swap-in by a beat; getting it
-// wrong for a mobile visitor is what caused the video to flash in and then
-// break — so the safe default is "assume mobile."
+// Default to "mobile" on the server and on first paint, before hydration
+// confirms the real viewport. A desktop visitor briefly gets the lighter
+// mobile encode before swapping up once confirmed; a mobile visitor gets
+// the right (lighter) file from the very first render with no swap at all.
 function getServerSnapshot() {
   return true;
 }
