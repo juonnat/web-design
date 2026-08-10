@@ -1,18 +1,20 @@
 import { SectionHeading } from "@/components/SectionHeading";
-import { PlaceholderPhoto } from "@/components/PlaceholderPhoto";
 import { Photo } from "@/components/Photo";
 import { Reveal } from "@/components/Reveal";
-import { Sprout, TreeDeciduous, Sofa } from "lucide-react";
 
 const SPACE_SHOTS = [
-  { label: "Greenery draped from the ceiling and walls", tone: "forest" as const, Icon: TreeDeciduous },
+  {
+    label: "Greenery draped over the counter archway",
+    photo: "/greenery.webp",
+  },
   {
     label: "Fresh off the counter",
-    tone: "wood" as const,
-    Icon: Sprout,
     photo: "/pistachio-treat.webp",
   },
-  { label: "Lounge and low-top seating for about 20", tone: "terracotta" as const, Icon: Sofa },
+  {
+    label: "Lounge and low-top seating",
+    photo: "/seating.webp",
+  },
 ];
 
 export function TheSpace() {
@@ -28,19 +30,9 @@ export function TheSpace() {
           </p>
 
           <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-3">
-            {SPACE_SHOTS.map((shot) =>
-              shot.photo ? (
-                <Photo key={shot.label} src={shot.photo} alt={shot.label} aspectClass="aspect-square" />
-              ) : (
-                <PlaceholderPhoto
-                  key={shot.label}
-                  label={shot.label}
-                  tone={shot.tone}
-                  Icon={shot.Icon}
-                  aspectClass="aspect-square"
-                />
-              ),
-            )}
+            {SPACE_SHOTS.map((shot) => (
+              <Photo key={shot.label} src={shot.photo} alt={shot.label} aspectClass="aspect-square" />
+            ))}
           </div>
         </Reveal>
       </div>

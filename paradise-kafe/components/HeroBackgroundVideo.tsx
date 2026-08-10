@@ -71,6 +71,7 @@ export function HeroBackgroundVideo() {
         reducedMotion ? "" : "warm-drift"
       }`}
       src={PLACEHOLDER_SRC}
+      poster="/greenery.webp"
       autoPlay={!reducedMotion}
       muted
       loop
