@@ -15,6 +15,7 @@ export function Hero() {
         <ScrollScrubVideo
           wrapperRef={wrapperRef}
           src="/scrubbable.mp4"
+          mobileSrc="/scrubbable-mobile.mp4"
           poster="/greenery.webp"
           className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover"
         />

@@ -10,11 +10,13 @@ import { useReducedMotion } from "@/lib/useReducedMotion";
 export function ScrollScrubVideo({
   wrapperRef,
   src,
+  mobileSrc,
   poster,
   className = "",
 }: {
   wrapperRef: React.RefObject<HTMLElement | null>;
   src: string;
+  mobileSrc?: string;
   poster?: string;
   className?: string;
 }) {
@@ -125,13 +127,17 @@ export function ScrollScrubVideo({
       aria-hidden
       className={className}
       style={{ transform: "translateZ(0)" }}
-      src={src}
       poster={poster}
       muted
-      autoPlay
       playsInline
       preload="auto"
       webkit-playsinline="true"
-    />
+    >
+      {/* A lighter, lower-res encode for phones — decoding a full-res,
+          every-frame-keyframe file on every scroll tick is heavy enough on
+          phone GPUs to make the scrub feel choppy. */}
+      {mobileSrc && <source src={mobileSrc} media="(max-width: 900px)" />}
+      <source src={src} />
+    </video>
   );
 }
