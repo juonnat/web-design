@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { MENU_CATEGORIES } from "@/lib/business";
 import { MenuSection } from "@/components/MenuSection";
 import { SectionHeading } from "@/components/SectionHeading";
+import { Photo } from "@/components/Photo";
 import { Reveal } from "@/components/Reveal";
 
 export const metadata: Metadata = {
@@ -18,7 +19,16 @@ export default function MenuPage() {
           <SectionHeading kicker="Menu" title="Egyptian & Pakistani Coffee Traditions, One Menu" />
         </Reveal>
 
-        <div className="mt-2">
+        <Reveal>
+          <Photo
+            src="/strawberry-crepe.webp"
+            alt="A crepe plated with strawberries, caramel, and chocolate drizzle at Paradise Kafe"
+            aspectClass="aspect-[4/5]"
+            className="mx-auto mt-8 max-w-xs sm:max-w-sm"
+          />
+        </Reveal>
+
+        <div className="mt-10">
           {MENU_CATEGORIES.map((category) => (
             <MenuSection key={category.id} category={category} />
           ))}

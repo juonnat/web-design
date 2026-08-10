@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { MapPin, Phone } from "lucide-react";
 import { BUSINESS, FULL_ADDRESS, MAPS_DIRECTIONS_URL, MAPS_EMBED_URL } from "@/lib/business";
 import { SectionHeading } from "@/components/SectionHeading";
+import { Photo } from "@/components/Photo";
 import { Reveal } from "@/components/Reveal";
 
 export const metadata: Metadata = {
@@ -20,6 +21,13 @@ export default function VisitPage() {
 
         <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-2">
           <Reveal className="flex flex-col gap-6">
+            <Photo
+              src="/storefront.webp"
+              alt="Paradise Kafe storefront at 552 N New St, Bethlehem"
+              aspectClass="aspect-[2/3]"
+              className="w-full"
+            />
+
             <div className="flex flex-col gap-4 rounded-[24px] border border-line bg-surface p-6">
               <div className="flex items-start gap-3">
                 <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-terracotta" aria-hidden />

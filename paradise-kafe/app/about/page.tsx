@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { BUSINESS, WHY_PARADISE } from "@/lib/business";
 import { SectionHeading } from "@/components/SectionHeading";
-import { PlaceholderPhoto } from "@/components/PlaceholderPhoto";
+import { Photo } from "@/components/Photo";
 import { Reveal } from "@/components/Reveal";
 
 export const metadata: Metadata = {
@@ -15,11 +15,12 @@ export default function AboutPage() {
     <>
       <section className="section py-16 sm:py-24">
         <Reveal className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-          <PlaceholderPhoto
-            label="Mo and Waj behind the live-edge counter"
-            tone="wood"
+          <Photo
+            src="/team-counter.webp"
+            alt="The Paradise Kafe team behind the counter, chalkboard menu overhead"
             aspectClass="aspect-[4/5]"
             className="w-full"
+            priority
           />
 
           <div className="flex flex-col gap-5">
