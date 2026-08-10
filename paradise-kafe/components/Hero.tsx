@@ -19,11 +19,12 @@ export function Hero() {
           className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover"
         />
 
-        <div
-          className="hero-blur-overlay pointer-events-none absolute inset-0 z-[1] scale-110 bg-cover bg-center"
-          style={{ backgroundImage: "url(/greenery.webp)" }}
-          aria-hidden
-        />
+        <div className="hero-blur-overlay pointer-events-none absolute inset-0 z-[1] overflow-hidden" aria-hidden>
+          <div
+            className="absolute inset-0 scale-110 bg-cover bg-center"
+            style={{ backgroundImage: "url(/greenery.webp)", filter: "blur(24px)" }}
+          />
+        </div>
         <div className="hero-crumb-scrim pointer-events-none absolute inset-0 z-[1]" aria-hidden />
 
         <div className="section relative z-10 mt-auto flex flex-col items-start gap-6 pt-12 pb-16 sm:pt-16 sm:pb-24">
