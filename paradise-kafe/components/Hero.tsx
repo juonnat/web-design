@@ -19,12 +19,21 @@ export function Hero() {
           className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover"
         />
 
-        <div className="hero-blur-overlay pointer-events-none absolute inset-0 z-[1] overflow-hidden" aria-hidden>
-          <div
-            className="absolute inset-0 scale-110 bg-cover bg-center"
-            style={{ backgroundImage: "url(/greenery.webp)", filter: "blur(24px)" }}
-          />
-        </div>
+        {/* Bottom-only blur, no darkening — the warm tones stay rich. This is a
+            duplicate of the hero photo, pre-blurred and pre-faded to transparent
+            (real alpha channel baked into the file itself), not a live CSS effect.
+            Two prior approaches both failed on real phones: backdrop-filter
+            live-samples the video underneath on every scroll-driven seek, which
+            is expensive enough GPU compositing to crash the renderer; and CSS
+            mask-image silently didn't apply on at least one real device, leaving
+            the blurred image fully opaque and hiding the video under it entirely.
+            Baking the fade into the image's own alpha channel needs no filter or
+            mask support at runtime — just ordinary image transparency. */}
+        <div
+          className="pointer-events-none absolute inset-0 z-[1] bg-cover bg-center"
+          style={{ backgroundImage: "url(/hero-blur-fade.webp)" }}
+          aria-hidden
+        />
         <div className="hero-crumb-scrim pointer-events-none absolute inset-0 z-[1]" aria-hidden />
 
         <div className="section relative z-10 mt-auto flex flex-col items-start gap-6 pt-12 pb-16 sm:pt-16 sm:pb-24">
