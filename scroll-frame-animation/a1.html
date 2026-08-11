@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>A1 Gallery — Scroll Frame Animation</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<!-- ==========================================================================
+     EDIT ME
+     Everything you're likely to want to change lives in this one object:
+     the frame folder/count, the overlay copy, and a couple of behavior
+     knobs. Nothing else in the file should need to change for a new
+     frame sequence.
+     ========================================================================== -->
+<script>
+  window.FRAME_CONFIG = {
+    // Folder containing your numbered frame images, relative to this file.
+    framesPath: "a1-frames/",
+
+    // Filename pattern. With prefix "ezgif-frame-", padding 3, extension
+    // ".jpg" this expects ezgif-frame-001.jpg ... ezgif-frame-121.jpg
+    frameFilePrefix: "ezgif-frame-",
+    frameFileExtension: ".jpg",
+    framePadding: 3,
+
+    // Total number of frames in the sequence.
+    frameCount: 121,
+
+    // Overlay copy.
+    headline: "Black ink on clean skin.",
+    subheadline: "Custom work on Hamilton Street.",
+
+    // Scroll distance, in pixels, consumed per frame while the section is
+    // pinned. Bigger = slower, more deliberate scrub. Smaller = faster.
+    pxPerFrame: 20,
+
+    // Frame shown as the static fallback (mobile / reduced motion).
+    staticFrameIndex: 0,
+
+    // Below this width (px), skip the pinned scroll animation and show
+    // the static frame instead.
+    mobileBreakpoint: 768,
+  };
+</script>
+
+<style>
+  :root {
+    --bg: #0b0b0c;
+    --fg: #f5f5f2;
+    --muted: rgba(245, 245, 242, 0.65);
+    --accent: #f5f5f2;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ---------------------------------------------------------------------
+     Loader — simple full-screen state shown until every frame is
+     preloaded. Hidden (not removed) once loading completes.
+     --------------------------------------------------------------------- */
+  #loader {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    background: var(--bg);
+    transition: opacity 0.4s ease;
+  }
+
+  #loader.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .loader-bar-track {
+    width: min(240px, 60vw);
+    height: 3px;
+    background: rgba(245, 245, 242, 0.15);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .loader-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.15s linear;
+  }
+
+  .loader-text {
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ---------------------------------------------------------------------
+     Pinned frame section.
+     --------------------------------------------------------------------- */
+  .frame-section {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  .frame-canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Soft vignette sitting between the canvas and the overlay text, so the
+     headline/subheadline stay legible over any frame without flattening
+     the whole image with a uniform dark layer. */
+  .frame-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: radial-gradient(
+      ellipse 65% 50% at center,
+      rgba(0, 0, 0, 0.68) 0%,
+      rgba(0, 0, 0, 0.4) 50%,
+      rgba(0, 0, 0, 0) 78%
+    );
+  }
+
+  .frame-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 1.5rem;
+    pointer-events: none;
+  }
+
+  .frame-overlay h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 5vw, 3.5rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.05;
+    text-wrap: balance;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
+  }
+
+  .frame-overlay p {
+    margin: 0.75rem 0 0;
+    max-width: 34rem;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
+    font-size: clamp(1rem, 2vw, 1.15rem);
+    line-height: 1.5;
+    color: var(--muted);
+    text-wrap: balance;
+  }
+
+  /* ---------------------------------------------------------------------
+     Demo filler sections — not required by the component. They only
+     exist so you can see the page scroll normally before pinning
+     engages and again after it releases. Delete freely.
+     --------------------------------------------------------------------- */
+  .filler {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    text-align: center;
+    color: var(--muted);
+    font-size: 1rem;
+  }
+</style>
+</head>
+<body>
+
+  <div id="loader">
+    <div class="loader-bar-track">
+      <div id="loader-bar-fill" class="loader-bar-fill"></div>
+    </div>
+    <div id="loader-text" class="loader-text">Loading 0%</div>
+  </div>
+
+  <section class="filler">
+    <p>Scroll down ↓ (demo content — delete freely)</p>
+  </section>
+
+  <section id="frame-section" class="frame-section">
+    <canvas id="frame-canvas" class="frame-canvas" role="presentation"></canvas>
+    <div class="frame-scrim" aria-hidden="true"></div>
+    <div class="frame-overlay">
+      <h1 id="frame-headline"></h1>
+      <p id="frame-subheadline"></p>
+    </div>
+  </section>
+
+  <section class="filler">
+    <p>Normal scrolling resumes here (demo content — delete freely)</p>
+  </section>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var CONFIG = window.FRAME_CONFIG;
+
+      var canvas = document.getElementById("frame-canvas");
+      var ctx = canvas.getContext("2d");
+      var section = document.getElementById("frame-section");
+      var loader = document.getElementById("loader");
+      var loaderFill = document.getElementById("loader-bar-fill");
+      var loaderText = document.getElementById("loader-text");
+
+      document.getElementById("frame-headline").textContent = CONFIG.headline;
+      document.getElementById("frame-subheadline").textContent = CONFIG.subheadline;
+
+      gsap.registerPlugin(ScrollTrigger);
+
+      function frameSrc(index) {
+        var num = String(index + 1).padStart(CONFIG.framePadding, "0");
+        return CONFIG.framesPath + CONFIG.frameFilePrefix + num + CONFIG.frameFileExtension;
+      }
+
+      // ---------------------------------------------------------------
+      // Preload every frame before the animation becomes active.
+      // ---------------------------------------------------------------
+      var images = new Array(CONFIG.frameCount);
+
+      function preloadFrames() {
+        return new Promise(function (resolve) {
+          if (!CONFIG.frameCount || CONFIG.frameCount <= 0) {
+            resolve();
+            return;
+          }
+
+          var settledCount = 0;
+
+          function onSettled() {
+            settledCount++;
+            var pct = Math.round((settledCount / CONFIG.frameCount) * 100);
+            loaderFill.style.width = pct + "%";
+            loaderText.textContent = "Loading " + pct + "%";
+            if (settledCount === CONFIG.frameCount) resolve();
+          }
+
+          for (var i = 0; i < CONFIG.frameCount; i++) {
+            var img = new Image();
+            img.onload = onSettled;
+            img.onerror = (function (src) {
+              return function () {
+                console.error("Frame failed to load:", src);
+                onSettled();
+              };
+            })(frameSrc(i));
+            img.src = frameSrc(i);
+            images[i] = img;
+          }
+        });
+      }
+
+      // ---------------------------------------------------------------
+      // Canvas sizing + drawing. Frames are drawn "cover" style — scaled
+      // and center-cropped so the subject stays centered at any canvas
+      // aspect ratio, and rendered at devicePixelRatio for sharpness.
+      // ---------------------------------------------------------------
+      function fitCanvas() {
+        var dpr = window.devicePixelRatio || 1;
+        var rect = section.getBoundingClientRect();
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        canvas.style.width = rect.width + "px";
+        canvas.style.height = rect.height + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawFrame(index) {
+        var img = images[index];
+        if (!img || !img.complete || !img.naturalWidth) return;
+
+        var dpr = window.devicePixelRatio || 1;
+        var cw = canvas.width / dpr;
+        var ch = canvas.height / dpr;
+
+        ctx.clearRect(0, 0, cw, ch);
+
+        var scale = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
+        var drawW = img.naturalWidth * scale;
+        var drawH = img.naturalHeight * scale;
+        var offsetX = (cw - drawW) / 2;
+        var offsetY = (ch - drawH) / 2;
+
+        ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+      }
+
+      var state = { frame: 0 };
+
+      function render() {
+        drawFrame(Math.round(state.frame));
+      }
+
+      // ---------------------------------------------------------------
+      // Mode switching: pinned scroll-scrub animation vs. a single
+      // static frame (mobile width or prefers-reduced-motion).
+      // ---------------------------------------------------------------
+      var scrollTween = null;
+      var currentMode = null; // "scroll" | "static"
+
+      function isMobile() {
+        return window.matchMedia("(max-width: " + (CONFIG.mobileBreakpoint - 1) + "px)").matches;
+      }
+
+      function prefersReducedMotion() {
+        return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      }
+
+      function teardownScrollAnimation() {
+        if (scrollTween) {
+          if (scrollTween.scrollTrigger) scrollTween.scrollTrigger.kill();
+          scrollTween.kill();
+          scrollTween = null;
+        }
+      }
+
+      function setupStaticMode() {
+        teardownScrollAnimation();
+        currentMode = "static";
+        section.style.height = "100vh";
+        fitCanvas();
+        state.frame = Math.min(CONFIG.staticFrameIndex, CONFIG.frameCount - 1);
+        render();
+      }
+
+      function setupScrollMode() {
+        teardownScrollAnimation();
+        currentMode = "scroll";
+        section.style.height = "100vh";
+        fitCanvas();
+        state.frame = 0;
+        render();
+
+        scrollTween = gsap.to(state, {
+          frame: CONFIG.frameCount - 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: section,
+            start: "top top",
+            end: "+=" + CONFIG.frameCount * CONFIG.pxPerFrame,
+            scrub: true, // exact 1:1 scroll-to-frame mapping, no lag/easing
+            pin: true, // pins the section; auto-unpins once "end" is reached
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
+          onUpdate: render,
+        });
+      }
+
+      function applyResponsiveMode() {
+        var desiredMode = isMobile() || prefersReducedMotion() ? "static" : "scroll";
+        if (desiredMode === currentMode) return;
+        if (desiredMode === "static") setupStaticMode();
+        else setupScrollMode();
+      }
+
+      // ---------------------------------------------------------------
+      // Resize handling: re-fit the canvas, redraw, and re-check which
+      // mode should be active (e.g. rotating a tablet across the
+      // mobile breakpoint).
+      // ---------------------------------------------------------------
+      var resizeTimeout;
+      function handleResize() {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(function () {
+          var modeBefore = currentMode;
+          applyResponsiveMode();
+          if (modeBefore === currentMode) {
+            // Mode didn't change, but viewport size may have — refit.
+            fitCanvas();
+            if (currentMode === "scroll") ScrollTrigger.refresh();
+            render();
+          }
+        }, 150);
+      }
+
+      window.addEventListener("resize", handleResize);
+
+      var reducedMotionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      if (reducedMotionMq.addEventListener) {
+        reducedMotionMq.addEventListener("change", applyResponsiveMode);
+      } else if (reducedMotionMq.addListener) {
+        // Safari < 14 fallback.
+        reducedMotionMq.addListener(applyResponsiveMode);
+      }
+
+      // ---------------------------------------------------------------
+      // Boot: preload, then reveal and activate.
+      // ---------------------------------------------------------------
+      preloadFrames().then(function () {
+        loader.classList.add("is-hidden");
+        applyResponsiveMode();
+      });
+    })();
+  </script>
+</body>
+</html>
