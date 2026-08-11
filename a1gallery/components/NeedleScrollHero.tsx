@@ -22,6 +22,9 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 // `matchMedia` drives the responsive mode switch and cleanup — that's what
 // keeps navigating away from this page from leaving the pin's DOM wrapper
 // behind and crashing React's unmount.
+//
+// The pinned scrub runs on every screen size, mobile included — the only
+// fallback to a single static frame is `prefers-reduced-motion: reduce`.
 // ==========================================================================
 const FRAME_CONFIG = {
   framesPath: "/needle/",
@@ -31,10 +34,8 @@ const FRAME_CONFIG = {
   frameCount: 121,
   // Scroll distance, in pixels, consumed per frame while pinned.
   pxPerFrame: 20,
-  // Frame shown as the static fallback (mobile / reduced motion / still loading).
+  // Frame shown as the static fallback (reduced motion / still loading).
   staticFrameIndex: 0,
-  // Below this width, skip the pinned scroll animation entirely.
-  mobileBreakpoint: 768,
 };
 
 function frameSrc(index: number) {
@@ -139,7 +140,7 @@ export default function NeedleScrollHero({ headline, subheadline }: { headline: 
 
       mm.add(
         {
-          isMotion: `(min-width: ${FRAME_CONFIG.mobileBreakpoint}px) and (prefers-reduced-motion: no-preference)`,
+          isMotion: `(prefers-reduced-motion: no-preference)`,
         },
         (context) => {
           const { isMotion } = context.conditions as { isMotion: boolean };
