@@ -3,14 +3,16 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { businessModel } from "@/config/business-model";
 import Button from "@/components/Button";
+import { HeroFuturistic } from "@/components/ui/hero-futuristic";
 import { hasRealPhone, telHref } from "@/lib/phone";
 
 /**
  * Real studio photography hasn't been supplied yet, so the hero sits on a
- * placeholder rather than a stock photo — swap the placeholder div for a
- * real full-bleed <Image> (object-cover, absolute inset-0, dark gradient
- * overlay on top) once the client sends photos. See the pilot build for
- * the exact pattern once real photos come in.
+ * generic stock tattoo-parlor photo rather than this studio's own — swap
+ * `/placeholders/hero-parlor.jpg` for a real photo once the client sends
+ * one. HeroFuturistic is a decorative animated overlay (WebGPU scan-line +
+ * bloom); it renders nothing on unsupported browsers, so the photo behind
+ * it is always the real fallback, never a blank canvas.
  */
 export default function Hero() {
   const reduceMotion = useReducedMotion();
@@ -18,7 +20,20 @@ export default function Hero() {
 
   return (
     <section className="section relative flex min-h-[100svh] flex-col justify-end overflow-hidden pb-16 pt-32">
-      <div aria-hidden className="pointer-events-none absolute inset-0 border border-border bg-bark/30" />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-cover bg-center"
+        style={{ backgroundImage: "url(/placeholders/hero-parlor.svg)" }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 border border-border"
+        style={{ background: "linear-gradient(0deg, var(--color-shadow) 5%, color-mix(in srgb, var(--color-shadow) 55%, transparent) 55%, color-mix(in srgb, var(--color-shadow) 25%, transparent) 100%)" }}
+      />
+      <HeroFuturistic />
+      <p className="voice-label absolute bottom-3 right-[var(--pad)] text-legal text-driftwood/70">
+        Photo placeholder
+      </p>
 
       <motion.p
         initial={reduceMotion ? undefined : { opacity: 0, y: 12 }}

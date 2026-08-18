@@ -35,7 +35,7 @@ export default function Home() {
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {businessModel.artists.slice(0, 3).map((artist, i) => (
               <Reveal key={artist.name + i} delay={i * 0.08}>
-                <PlaceholderImage label={artist.name} />
+                <PlaceholderImage label={artist.name} image="/placeholders/artist-station.svg" />
                 <p className="voice-label mt-4 text-label text-cream">{artist.name}</p>
                 <p className="voice-body text-sm text-cream/70">{artist.specialty}</p>
               </Reveal>
