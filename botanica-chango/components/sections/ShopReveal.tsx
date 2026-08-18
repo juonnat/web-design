@@ -1,14 +1,9 @@
+import Image from "next/image";
 import { ContainerScroll } from "@/components/ui/container-scroll-animation";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { Reveal } from "@/components/animations/Reveal";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 
-/**
- * Real store photography hasn't arrived yet (see GalleryGrid) — the
- * frame holds the same labeled gradient placeholder rather than a stock
- * photo. Swap the placeholder div for a real interior shot once
- * Bosslady sends one.
- */
 export function ShopReveal() {
   const t = useTranslation();
 
@@ -32,14 +27,22 @@ export function ShopReveal() {
           </>
         }
       >
-        <div
-          className="relative flex h-full items-end p-24"
-          style={{
-            background:
-              "linear-gradient(155deg, color-mix(in srgb, var(--c-accent) 14%, transparent), transparent 70%)",
-          }}
-        >
-          <span className="voice-label text-label text-mute">{t.home.shopReveal.inside}</span>
+        <div className="relative flex h-full items-end overflow-hidden p-24">
+          <Image
+            src="/gallery/photo-1.webp"
+            alt={t.home.shopReveal.outside}
+            fill
+            sizes="(min-width: 1024px) 900px, 100vw"
+            className="object-cover"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background: "linear-gradient(0deg, rgba(0,0,0,0.6) 0%, transparent 50%)",
+            }}
+          />
+          <span className="voice-label relative text-label text-on-accent">{t.home.shopReveal.outside}</span>
         </div>
       </ContainerScroll>
     </section>

@@ -166,7 +166,7 @@ const en = {
       stepInside: "Step inside",
       kicker: "Seventh Street",
       headline: ["Every shelf has a story.", "Come see it for yourself."],
-      inside: "Inside Botanica Chango Spiritual Wonders",
+      outside: "Outside Botanica Chango Spiritual Wonders",
     },
   },
   about: {
@@ -495,7 +495,7 @@ const es: typeof en = {
       stepInside: "Entra",
       kicker: "Calle Séptima",
       headline: ["Cada estante tiene una historia.", "Ven a verlo tú mismo."],
-      inside: "Dentro de Botanica Chango Spiritual Wonders",
+      outside: "Afuera de Botanica Chango Spiritual Wonders",
     },
   },
   about: {

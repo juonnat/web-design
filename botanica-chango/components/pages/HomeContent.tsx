@@ -9,6 +9,19 @@ import { CTABand } from "@/components/sections/CTABand";
 import { TextBlock } from "@/components/sections/TextBlock";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 
+/**
+ * Matched by index to t.home.gallery.captions (Candles, Collares on the
+ * counter, Cards & crystals, Soap aisle, Bath salts, Intention candles).
+ */
+const HOME_GALLERY_IMAGES = [
+  "/gallery/photo-9.webp",
+  "/gallery/photo-13.webp",
+  "/gallery/photo-5.webp",
+  "/gallery/photo-4.webp",
+  "/gallery/photo-14.webp",
+  "/gallery/photo-11.webp",
+];
+
 export function HomeContent() {
   const t = useTranslation();
 
@@ -27,7 +40,12 @@ export function HomeContent() {
 
       <ShopReveal />
 
-      <GalleryGrid index="05" label={t.home.gallery.label} captions={t.home.gallery.captions} />
+      <GalleryGrid
+        index="05"
+        label={t.home.gallery.label}
+        images={HOME_GALLERY_IMAGES}
+        captions={t.home.gallery.captions}
+      />
 
       <CTABand kicker={t.home.cta.kicker} headline={t.home.cta.headline} buttons={t.home.cta.buttons} />
 
