@@ -51,7 +51,7 @@ export default function Home() {
       )}
 
       {businessModel.reviews.length > 0 && (
-        <section className="section border-t border-border py-20 md:py-28">
+        <section className="section py-20 md:py-28">
           <Reveal>
             <h2 className="voice-label text-heading-sm text-cream">What clients say</h2>
           </Reveal>
@@ -76,7 +76,7 @@ export default function Home() {
         </section>
       )}
 
-      <section className="section border-t border-border py-20 md:py-28">
+      <section className="section py-20 md:py-28">
         <Reveal className="flex flex-col items-start gap-6 rounded-[var(--radius-card)] border border-border bg-bark/30 p-8 md:flex-row md:items-center md:justify-between md:p-12">
           <div>
             <h2 className="voice-label text-heading-sm text-cream">Ready to get started?</h2>
