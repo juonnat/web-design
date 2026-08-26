@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------
+   Design tokens — see the design plan (palette: Void/Room/Ash/Fog/Paper
+   plus the single Glow accent). The site commits to one dark visual
+   world on purpose — there's no light theme to fall back to, the same
+   way the reference footage doesn't have a "daytime" version.
+--------------------------------------------------------------------- */
+:root {
+  --color-void: #06070a;
+  --color-room: #12141b;
+  --color-room-2: #191c25;
+  --color-ash: #262a33;
+  --color-fog: #8b90a0;
+  --color-paper: #f4efe4;
+  --color-glow: #ffb454;
+  --color-glow-dim: rgba(255, 180, 84, 0.15);
+  --color-glow-bloom: rgba(255, 180, 84, 0.35);
+
+  --pad: clamp(20px, 5vw, 64px);
+  --ease-mass: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@theme inline {
+  --color-void: var(--color-void);
+  --color-room: var(--color-room);
+  --color-room-2: var(--color-room-2);
+  --color-ash: var(--color-ash);
+  --color-fog: var(--color-fog);
+  --color-paper: var(--color-paper);
+  --color-glow: var(--color-glow);
+
+  --font-display: var(--font-fraunces);
+  --font-body: var(--font-hanken);
+  --font-mono: var(--font-big-shoulders);
+}
+
+* {
+  box-sizing: border-box;
+  border-color: var(--color-ash);
+}
+
+html {
+  background: var(--color-void);
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-void);
+  color: var(--color-paper);
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-glow);
+  color: var(--color-void);
+}
+
+.section {
+  width: 100%;
+  padding-inline: var(--pad);
+  position: relative;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+:focus-visible {
+  outline: 1px solid var(--color-glow);
+  outline-offset: 4px;
+}

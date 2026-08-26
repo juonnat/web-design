@@ -123,3 +123,65 @@ inertia. You usually won't have WebGL, but you must carry the *feel*:
 - `prefers-reduced-motion` renders everything legible.
 - Grep the stylesheet for `box-shadow` and for the ember accent on any
   interactive element. Both should return nothing.
+
+# Design Rules
+
+## Never ship the default
+
+These are banned. They are what "safe" looks like, and safe reads as a
+template:
+
+- **Type at one size.** Body 16px, headings 32px, nothing else is a
+  failure. Real hierarchy means a display size that's genuinely large
+  (clamp to 60-120px on desktop), body that's comfortable, and small
+  utility text with wide tracking. If the largest and smallest text on a
+  page are within 3x of each other, the design has no voice.
+- **Everything centered.** Centered hero, centered heading, centered
+  paragraph, centered button — this is the single most recognizable
+  AI-design tell. Default to left-aligned. Center only when there's a
+  reason.
+- **Even spacing everywhere.** If every section has the same vertical
+  padding, the page has no rhythm. Vary it. Let one section breathe with
+  200px and another sit tight at 80px.
+- **`max-w-7xl mx-auto` on every container.** Vary container widths by
+  content type. Text wants ~65 characters. A gallery wants edge-to-edge.
+  Don't put everything in the same box.
+- **Tailwind's default font stack.** Pick real typefaces with character.
+  Never ship system-ui or Inter-for-everything unless explicitly asked.
+- **Uniform card grids.** Three equal cards in a row is the default
+  answer to every "show multiple things" problem. Consider asymmetry,
+  staggering, or a different structure entirely.
+- **Gradient-on-dark, glassmorphism, and generic glow.** If it looks like
+  a 2023 SaaS landing page, it's wrong.
+- **Emoji as icons.** Use a real icon library.
+
+## Positive requirements
+
+- **One element carries the design.** Pick the single thing this page is
+  remembered by and make it genuinely bold. Everything else stays quiet
+  and supports it. Boldness spread evenly across a page reads as noise.
+- **Headers should be tight and specific.** Small type, real tracking,
+  left-aligned, minimal height. A tall centered header with big centered
+  nav links is a template.
+- **Copy is part of the design.** Sentence case, active voice, specific
+  nouns. No "Elevate Your Digital Presence," no "Seamlessly Transform,"
+  no vague benefit-speak. If the headline could belong to any business in
+  any industry, rewrite it.
+- **Motion is a scalpel, not a coat of paint.** One orchestrated moment
+  beats fifteen scattered fade-ins. Scattered animation everywhere is an
+  AI-design tell.
+
+## Process
+
+- **Before writing code for a new page or major section, produce a
+  design plan first:** palette (4-6 named hex values), type choices with
+  actual typeface names, layout concept in one or two sentences plus a
+  rough ASCII wireframe, and the one signature element. Show it and wait
+  for approval.
+- **Self-check before showing work:** review the output against this
+  list. If any part of it is a default from the banned list above,
+  revise it and say what you changed and why.
+- **If given a reference (a site, a screenshot, an aesthetic), match its
+  structural decisions**, not just its colors. Reference beats adjective
+  — "like Linear's header" is a real instruction, "modern and clean" is
+  not.
