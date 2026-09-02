@@ -17,6 +17,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  // Absolute base for OG/twitter image URLs — without it Next resolves
+  // them against localhost:3000 and the card breaks in production.
+  metadataBase: new URL("https://wildflower-tattoo.vercel.app"),
   title: `${businessModel.name} | Tattoo & Piercing Studio`,
   description: businessModel.tagline,
   openGraph: {

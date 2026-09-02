@@ -31,7 +31,10 @@ export default function Hero() {
         style={{ background: "linear-gradient(0deg, var(--color-shadow) 5%, color-mix(in srgb, var(--color-shadow) 55%, transparent) 55%, color-mix(in srgb, var(--color-shadow) 25%, transparent) 100%)" }}
       />
       <HeroFuturistic />
-      <p className="voice-label absolute bottom-3 right-[var(--pad)] text-legal text-driftwood/70">
+      {/* Full-opacity driftwood (not /70) — at this 8px legal size, the
+          diluted opacity drops below WCAG AA contrast against the dark
+          canvas even with the lightened token in globals.css. */}
+      <p className="voice-label absolute bottom-3 right-[var(--pad)] text-legal text-driftwood">
         Photo placeholder
       </p>
 

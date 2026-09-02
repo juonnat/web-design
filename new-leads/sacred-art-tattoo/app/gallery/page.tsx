@@ -5,6 +5,7 @@ import PlaceholderImage from "@/components/PlaceholderImage";
 
 export const metadata: Metadata = {
   title: `Gallery | ${businessModel.name}`,
+  description: `${businessModel.name} tattoo portfolio: ${businessModel.galleryCategories.join(", ")}.`,
 };
 
 const PLACEHOLDER_COUNT_PER_CATEGORY = 6;

@@ -251,7 +251,6 @@ export function LiquidMetalButton({
               background: "transparent",
               border: "none",
               cursor: "pointer",
-              outline: "none",
               zIndex: 40,
               transformStyle: "preserve-3d",
               transform: "translateZ(25px)",

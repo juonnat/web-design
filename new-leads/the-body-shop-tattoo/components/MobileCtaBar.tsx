@@ -13,14 +13,14 @@ export default function MobileCtaBar() {
       {hasRealPhone(businessModel.phone) && (
         <Link
           href={telHref(businessModel.phone)}
-          className="voice-label flex min-h-12 flex-1 items-center justify-center rounded-[var(--radius-outline)] border border-border text-label text-cream active:scale-[0.98]"
+          className="voice-label flex min-h-[48px] flex-1 items-center justify-center rounded-[var(--radius-outline)] border border-border text-label text-cream active:scale-[0.98]"
         >
           Call
         </Link>
       )}
       <Link
         href="/book"
-        className="voice-label flex min-h-12 flex-1 items-center justify-center rounded-[var(--radius-pill)] bg-cream text-label text-shadow active:scale-[0.98]"
+        className="voice-label flex min-h-[48px] flex-1 items-center justify-center rounded-[var(--radius-pill)] bg-cream text-label text-shadow active:scale-[0.98]"
       >
         Book Now
       </Link>

@@ -20,7 +20,14 @@ export default function Footer() {
           ) : (
             <span className="voice-label text-label text-cream/80">{businessModel.phone}</span>
           )}
-          <span className="voice-body text-[15px] text-cream/70">{businessModel.address}</span>
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(businessModel.address)}`}
+            target="_blank"
+            rel="noreferrer"
+            className="voice-body text-[15px] text-cream/70 hover:text-cream"
+          >
+            {businessModel.address}
+          </a>
         </div>
 
         <div className="flex flex-col gap-4">
@@ -42,7 +49,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Instagram"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-border text-cream/70 hover:border-cream hover:text-cream"
+                className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-border text-cream/70 hover:border-cream hover:text-cream"
               >
                 <InstagramIcon className="h-4 w-4" />
               </a>
@@ -53,7 +60,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Facebook"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-border text-cream/70 hover:border-cream hover:text-cream"
+                className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-border text-cream/70 hover:border-cream hover:text-cream"
               >
                 <FacebookIcon className="h-4 w-4" />
               </a>
