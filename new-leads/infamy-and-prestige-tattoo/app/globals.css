@@ -15,7 +15,7 @@
   --color-walnut-shadow: #0d0e10;
   --color-bark-brown: #202225;
   --color-cork-border: #3a3d42;
-  --color-driftwood: #6b6f76;
+  --color-driftwood: #80838a;
   --color-ember-accent: #9a9fa8;
   --color-chrome-highlight: #d4d7dc;
 
@@ -40,12 +40,6 @@
 
   --font-sans: var(--font-inter);
 
-  --spacing-8: 8px;
-  --spacing-10: 10px;
-  --spacing-12: 12px;
-  --spacing-14: 14px;
-  --spacing-18: 18px;
-  --spacing-24: 24px;
   --spacing-31: 31px;
   --spacing-41: 41px;
   --spacing-45: 45px;

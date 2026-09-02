@@ -54,10 +54,14 @@ export default function Button({ variant = "outline", className = "", children, 
         <span className={className}>
           <LiquidMetalButton
             label={label}
-            onClick={() => {
-              if (external) window.location.href = href;
-              else router.push(href);
-            }}
+            // External (tel:/mailto:/http(s)) targets now render as a real
+            // <a href> inside LiquidMetalButton, so navigation happens
+            // natively — no more forcing it via window.location.href,
+            // which would double-navigate. Internal routes still don't
+            // get a real href here (LiquidMetalButton falls back to a
+            // <button>) and keep navigating via router.push.
+            href={external ? href : undefined}
+            onClick={external ? undefined : () => router.push(href)}
           />
         </span>
       );

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Star } from "lucide-react";
 import { businessModel } from "@/config/business-model";
@@ -5,6 +6,10 @@ import Hero from "@/components/Hero";
 import Reveal from "@/components/Reveal";
 import PlaceholderImage from "@/components/PlaceholderImage";
 import Button from "@/components/Button";
+
+export const metadata: Metadata = {
+  description: `Book a custom tattoo or piercing session at ${businessModel.name}, ${businessModel.address}. Open daily, including evenings and weekends.`,
+};
 
 export default function Home() {
   return (

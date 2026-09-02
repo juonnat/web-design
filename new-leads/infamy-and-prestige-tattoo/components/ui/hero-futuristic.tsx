@@ -2,6 +2,7 @@
 
 import { Canvas, extend, useFrame, useThree } from "@react-three/fiber";
 import { useAspect, useTexture } from "@react-three/drei";
+import { useReducedMotion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three/webgpu";
 import { bloom } from "three/examples/jsm/tsl/display/BloomNode.js";
@@ -167,14 +168,19 @@ const DEFAULT_DEPTH = "/hero-futuristic/depth.webp";
 
 /**
  * Public entry point. Renders nothing until mounted client-side (WebGPU
- * can't run during SSR) and nothing at all if the browser has no WebGPU —
- * the photo/gradient behind it in Hero.tsx is always the real fallback.
+ * can't run during SSR), nothing at all if the browser has no WebGPU, and
+ * nothing at all if the user prefers reduced motion — this is a purely
+ * decorative continuous animation loop (scan-line + bloom + parallax
+ * grid), so per CLAUDE.md it must not run under prefers-reduced-motion.
+ * The photo/gradient behind it in Hero.tsx is always the real fallback,
+ * so skipping it entirely is safe (no blank-canvas risk).
  */
 export function HeroFuturistic({
   textureSrc = DEFAULT_TEXTURE,
   depthSrc = DEFAULT_DEPTH,
 }: Partial<HeroFuturisticProps>) {
   const [supported, setSupported] = useState(false);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     if (typeof navigator !== "undefined" && "gpu" in navigator) {
@@ -182,7 +188,7 @@ export function HeroFuturistic({
     }
   }, []);
 
-  if (!supported) return null;
+  if (!supported || reduceMotion) return null;
 
   return (
     <div className="pointer-events-none absolute inset-0 mix-blend-screen opacity-40">

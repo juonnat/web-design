@@ -54,6 +54,10 @@ export function LiquidMetalButton({
           0% { transform: translate(-50%, -50%) scale(0); opacity: 0.6; }
           100% { transform: translate(-50%, -50%) scale(4); opacity: 0; }
         }
+        .liquid-metal-button:focus-visible {
+          outline: 1px solid var(--color-warm-cream) !important;
+          outline-offset: 4px !important;
+        }
       `;
       document.head.appendChild(style);
     }
@@ -237,6 +241,7 @@ export function LiquidMetalButton({
 
           <button
             ref={buttonRef}
+            className="liquid-metal-button"
             onClick={handleClick}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}

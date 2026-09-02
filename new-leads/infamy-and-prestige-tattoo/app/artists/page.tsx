@@ -5,6 +5,7 @@ import PlaceholderImage from "@/components/PlaceholderImage";
 
 export const metadata: Metadata = {
   title: `Artists | ${businessModel.name}`,
+  description: `Meet the artists behind ${businessModel.name}, the custom tattoo & piercing studio at ${businessModel.address}.`,
 };
 
 export default function ArtistsPage() {

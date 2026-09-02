@@ -31,7 +31,7 @@ export default function Hero() {
         style={{ background: "linear-gradient(0deg, var(--color-shadow) 5%, color-mix(in srgb, var(--color-shadow) 55%, transparent) 55%, color-mix(in srgb, var(--color-shadow) 25%, transparent) 100%)" }}
       />
       <HeroFuturistic />
-      <p className="voice-label absolute bottom-3 right-[var(--pad)] text-legal text-driftwood/70">
+      <p className="voice-label absolute bottom-3 right-[var(--pad)] text-legal text-driftwood">
         Photo placeholder
       </p>
 

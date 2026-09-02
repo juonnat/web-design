@@ -7,6 +7,7 @@ import { hasRealPhone, telHref } from "@/lib/phone";
 
 export const metadata: Metadata = {
   title: `Book | ${businessModel.name}`,
+  description: `Call to book a session at ${businessModel.name}, plus our Passaic, NJ address, hours, and directions.`,
 };
 
 export default function BookPage() {
@@ -27,7 +28,14 @@ export default function BookPage() {
             ) : (
               <span className="voice-label text-label text-cream">{businessModel.phone}</span>
             )}
-            <div className="voice-body text-[17px] text-cream/70">{businessModel.address}</div>
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(businessModel.address)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="voice-body text-[17px] text-cream/70 hover:text-cream"
+            >
+              {businessModel.address}
+            </a>
           </div>
 
           <div>

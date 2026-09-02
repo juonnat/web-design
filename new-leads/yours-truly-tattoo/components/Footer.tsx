@@ -5,7 +5,9 @@ import { hasRealPhone, telHref } from "@/lib/phone";
 
 export default function Footer() {
   return (
-    <footer className="section border-t border-border py-12">
+    // Extra bottom padding on mobile only — matches `main`'s pb-24 in layout.tsx —
+    // so the fixed MobileCtaBar doesn't cover the copyright line at the page end.
+    <footer className="section border-t border-border pt-12 pb-32 md:pb-12">
       <div className="grid gap-10 md:grid-cols-3">
         <div className="flex flex-col gap-3">
           <span className="voice-label text-label text-cream">{businessModel.name}</span>
@@ -20,7 +22,14 @@ export default function Footer() {
           ) : (
             <span className="voice-label text-label text-cream/80">{businessModel.phone}</span>
           )}
-          <span className="voice-body text-[15px] text-cream/70">{businessModel.address}</span>
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(businessModel.address)}`}
+            target="_blank"
+            rel="noreferrer"
+            className="voice-body text-[15px] text-cream/70 hover:text-cream"
+          >
+            {businessModel.address}
+          </a>
         </div>
 
         <div className="flex flex-col gap-4">

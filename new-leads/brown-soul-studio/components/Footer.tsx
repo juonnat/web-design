@@ -20,7 +20,14 @@ export default function Footer() {
           ) : (
             <span className="voice-label text-label text-cream/80">{businessModel.phone}</span>
           )}
-          <span className="voice-body text-[15px] text-cream/70">{businessModel.address}</span>
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(businessModel.address)}`}
+            target="_blank"
+            rel="noreferrer"
+            className="voice-body text-[15px] text-cream/70 hover:text-cream"
+          >
+            {businessModel.address}
+          </a>
         </div>
 
         <div className="flex flex-col gap-4">

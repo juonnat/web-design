@@ -5,6 +5,7 @@ import PlaceholderImage from "@/components/PlaceholderImage";
 
 export const metadata: Metadata = {
   title: `Gallery | ${businessModel.name}`,
+  description: `Browse tattoo work by category — ${businessModel.galleryCategories.join(", ")} — from ${businessModel.name} in Passaic, NJ.`,
 };
 
 const PLACEHOLDER_COUNT_PER_CATEGORY = 6;

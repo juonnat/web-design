@@ -1,10 +1,22 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { motion, useReducedMotion } from "framer-motion";
 import { businessModel } from "@/config/business-model";
 import Button from "@/components/Button";
-import { HeroFuturistic } from "@/components/ui/hero-futuristic";
 import { hasRealPhone, telHref } from "@/lib/phone";
+
+/**
+ * Code-split: this pulls in @react-three/fiber + three/webgpu (~1.5MB
+ * uncompressed / ~400KB+ gzipped) for a purely decorative overlay. Loading
+ * it via next/dynamic with ssr:false keeps that weight out of the homepage's
+ * initial/shared bundle — it fetches asynchronously after hydration instead.
+ * A brief pop-in is fine since the hero photo is always the real fallback.
+ */
+const HeroFuturistic = dynamic(
+  () => import("@/components/ui/hero-futuristic").then((m) => m.HeroFuturistic),
+  { ssr: false },
+);
 
 /**
  * Real studio photography hasn't been supplied yet, so the hero sits on a
@@ -31,7 +43,9 @@ export default function Hero() {
         style={{ background: "linear-gradient(0deg, var(--color-shadow) 5%, color-mix(in srgb, var(--color-shadow) 55%, transparent) 55%, color-mix(in srgb, var(--color-shadow) 25%, transparent) 100%)" }}
       />
       <HeroFuturistic />
-      <p className="voice-label absolute bottom-3 right-[var(--pad)] text-legal text-driftwood/70">
+      {/* Full-opacity driftwood, not /70 — the token is already the de-emphasized
+          color; a further opacity cut dropped this below WCAG AA contrast. */}
+      <p className="voice-label absolute bottom-3 right-[var(--pad)] text-legal text-driftwood">
         Photo placeholder
       </p>
 

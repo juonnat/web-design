@@ -1,6 +1,7 @@
 "use client";
 
 import { liquidMetalFragmentShader, ShaderMount } from "@paper-design/shaders";
+import { useReducedMotion } from "framer-motion";
 import { Sparkles } from "lucide-react";
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -9,6 +10,12 @@ interface LiquidMetalButtonProps {
   label?: string;
   onClick?: () => void;
   viewMode?: "text" | "icon";
+  /**
+   * When provided, the interactive hit target renders as a real <a href=…>
+   * instead of a bare <button>, so tel:/mailto:/external links carry a
+   * genuine href in the DOM (crawlers, screen readers, long-press-to-copy).
+   */
+  href?: string;
 }
 
 /**
@@ -19,14 +26,20 @@ export function LiquidMetalButton({
   label = "Get Started",
   onClick,
   viewMode = "text",
+  href,
 }: LiquidMetalButtonProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [isPressed, setIsPressed] = useState(false);
   const [ripples, setRipples] = useState<Array<{ x: number; y: number; id: number }>>([]);
   const shaderRef = useRef<HTMLDivElement>(null);
   const shaderMount = useRef<InstanceType<typeof ShaderMount> | null>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  // Widened so the same ref can attach to either the <button> or the <a>
+  // rendered below depending on whether `href` is provided — it's only
+  // used for getBoundingClientRect() inside handleClick, which both
+  // element types support identically.
+  const buttonRef = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
   const rippleId = useRef(0);
+  const reduceMotion = useReducedMotion();
 
   const dimensions = useMemo(() => {
     if (viewMode === "icon") {
@@ -54,6 +67,10 @@ export function LiquidMetalButton({
           0% { transform: translate(-50%, -50%) scale(0); opacity: 0.6; }
           100% { transform: translate(-50%, -50%) scale(4); opacity: 0; }
         }
+        .liquid-metal-btn:focus-visible {
+          outline: 1px solid var(--color-warm-cream);
+          outline-offset: -3px;
+        }
       `;
       document.head.appendChild(style);
     }
@@ -76,8 +93,14 @@ export function LiquidMetalButton({
           u_offsetX: 0.1,
           u_offsetY: -0.1,
         },
+        // Idle speed 0 — fully static at rest (per CLAUDE.md "motion is
+        // scarce"; also stops rAF entirely per @paper-design/shaders'
+        // own docs, eliminating the continuous main-thread cost this
+        // button previously incurred on every page even when untouched).
+        // Ramps up only on hover/click below, and never ramps at all
+        // when the user prefers reduced motion.
         undefined,
-        0.6,
+        0,
       );
     }
 
@@ -89,20 +112,22 @@ export function LiquidMetalButton({
 
   const handleMouseEnter = () => {
     setIsHovered(true);
-    shaderMount.current?.setSpeed(1);
+    if (!reduceMotion) shaderMount.current?.setSpeed(0.6);
   };
 
   const handleMouseLeave = () => {
     setIsHovered(false);
     setIsPressed(false);
-    shaderMount.current?.setSpeed(0.6);
+    if (!reduceMotion) shaderMount.current?.setSpeed(0);
   };
 
-  const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-    shaderMount.current?.setSpeed(2.4);
-    setTimeout(() => {
-      shaderMount.current?.setSpeed(isHovered ? 1 : 0.6);
-    }, 300);
+  const handleClick = (e: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>) => {
+    if (!reduceMotion) {
+      shaderMount.current?.setSpeed(2.4);
+      setTimeout(() => {
+        shaderMount.current?.setSpeed(isHovered ? 0.6 : 0);
+      }, 300);
+    }
 
     if (buttonRef.current) {
       const rect = buttonRef.current.getBoundingClientRect();
@@ -235,33 +260,8 @@ export function LiquidMetalButton({
             </div>
           </div>
 
-          <button
-            ref={buttonRef}
-            onClick={handleClick}
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}
-            onMouseDown={() => setIsPressed(true)}
-            onMouseUp={() => setIsPressed(false)}
-            style={{
-              position: "absolute",
-              top: 0,
-              left: 0,
-              width: `${dimensions.width}px`,
-              height: `${dimensions.height}px`,
-              background: "transparent",
-              border: "none",
-              cursor: "pointer",
-              outline: "none",
-              zIndex: 40,
-              transformStyle: "preserve-3d",
-              transform: "translateZ(25px)",
-              transition: "all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1)",
-              overflow: "hidden",
-              borderRadius: "100px",
-            }}
-            aria-label={label}
-          >
-            {ripples.map((ripple) => (
+          {(() => {
+            const rippleNodes = ripples.map((ripple) => (
               <span
                 key={ripple.id}
                 style={{
@@ -276,8 +276,63 @@ export function LiquidMetalButton({
                   animation: "ripple-animation 0.6s ease-out",
                 }}
               />
-            ))}
-          </button>
+            ));
+
+            const hitTargetStyle: React.CSSProperties = {
+              position: "absolute",
+              top: 0,
+              left: 0,
+              width: `${dimensions.width}px`,
+              height: `${dimensions.height}px`,
+              background: "transparent",
+              border: "none",
+              cursor: "pointer",
+              zIndex: 40,
+              transformStyle: "preserve-3d",
+              transform: "translateZ(25px)",
+              transition: "all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1)",
+              overflow: "hidden",
+              borderRadius: "100px",
+              // <a> needs this reset explicitly; <button> gets it for free.
+              display: "block",
+              textDecoration: "none",
+            };
+
+            // When `href` is provided (tel:/mailto:/external links), render
+            // a real <a href=…> so the URL is genuinely present in the DOM
+            // — for long-press-to-copy on mobile, screen readers, and
+            // crawlers — instead of only working via JS onClick.
+            return href ? (
+              <a
+                ref={buttonRef as React.Ref<HTMLAnchorElement>}
+                href={href}
+                className="liquid-metal-btn"
+                onClick={handleClick}
+                onMouseEnter={handleMouseEnter}
+                onMouseLeave={handleMouseLeave}
+                onMouseDown={() => setIsPressed(true)}
+                onMouseUp={() => setIsPressed(false)}
+                style={hitTargetStyle}
+                aria-label={label}
+              >
+                {rippleNodes}
+              </a>
+            ) : (
+              <button
+                ref={buttonRef as React.Ref<HTMLButtonElement>}
+                className="liquid-metal-btn"
+                onClick={handleClick}
+                onMouseEnter={handleMouseEnter}
+                onMouseLeave={handleMouseLeave}
+                onMouseDown={() => setIsPressed(true)}
+                onMouseUp={() => setIsPressed(false)}
+                style={hitTargetStyle}
+                aria-label={label}
+              >
+                {rippleNodes}
+              </button>
+            );
+          })()}
         </div>
       </div>
     </div>
