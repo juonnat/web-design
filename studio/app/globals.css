@@ -19,6 +19,12 @@
 
   --pad: clamp(20px, 5vw, 64px);
   --ease-mass: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Intro easings: a mild back-out for the type (settles just past its
+     mark, the way a heavy thing does) and a symmetric in-out for the
+     full-screen wipe, which needs to leave with intent rather than drift. */
+  --ease-overshoot: cubic-bezier(0.2, 1.12, 0.32, 1);
+  --ease-wipe: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 @theme inline {
@@ -79,4 +85,182 @@ body {
 :focus-visible {
   outline: 1px solid var(--color-glow);
   outline-offset: 4px;
+}
+
+/* ---------------------------------------------------------------------
+   Intro / loading sequence — see components/Intro.tsx and
+   lib/intro-config.ts. The choreography is CSS rather than JS so it
+   starts at first paint instead of after hydration, and so the closing
+   wipe runs even if the bundle never hydrates. Every duration below is
+   fed in as a custom property from lib/intro-config.ts; the values here
+   are only fallbacks for a missing var.
+
+   Everything animated is transform or opacity — no layout properties —
+   so the whole sequence stays on the compositor.
+--------------------------------------------------------------------- */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--color-void);
+  overflow: hidden;
+  will-change: transform;
+  animation: intro-wipe var(--intro-exit-duration, 950ms) var(--ease-wipe) var(--intro-exit-at, 2240ms) both;
+}
+
+.intro__inner {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(24px, 6vh, 56px) var(--pad);
+  /* Trails the panel it sits on, so the two read as layered depth rather
+     than one flat card sliding away. */
+  animation: intro-lift var(--intro-exit-duration, 950ms) var(--ease-wipe) var(--intro-exit-at, 2240ms) both;
+}
+
+.intro__label {
+  font-family: var(--font-mono), ui-sans-serif, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-fog);
+  animation: intro-fade-up var(--intro-label-duration, 600ms) var(--ease-mass) var(--intro-label-delay, 120ms) both;
+}
+
+.intro__lines {
+  /* Optical centring: sits slightly above true centre, which reads as
+     centred once the meta row is accounted for. */
+  margin-block: auto;
+  padding-block-end: clamp(16px, 5vh, 48px);
+}
+
+/* One mask per line — the line slides up out of it. The padding/negative
+   margin pair gives descenders and the italic accent room to move without
+   being clipped, and cancels the space again so nothing shifts. */
+.intro__mask {
+  display: block;
+  overflow: hidden;
+  padding-block-end: 0.12em;
+  margin-block-end: -0.06em;
+}
+
+.intro__line {
+  display: block;
+  font-family: var(--font-display), ui-serif, Georgia, serif;
+  font-size: clamp(1.75rem, 7.4vw, 6rem);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: var(--color-paper);
+  transform: translateY(105%);
+  will-change: transform;
+  animation: intro-line-in var(--intro-line-duration, 900ms) var(--ease-overshoot)
+    calc(var(--intro-line-delay, 260ms) + var(--i, 0) * var(--intro-line-stagger, 110ms)) both;
+}
+
+.intro__accent {
+  font-style: italic;
+  color: var(--color-glow);
+}
+
+.intro__meta {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 3vw, 32px);
+  animation: intro-fade-up var(--intro-label-duration, 600ms) var(--ease-mass) var(--intro-progress-delay, 320ms) both;
+}
+
+.intro__rule {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  background: var(--color-ash);
+}
+
+.intro__rule-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--color-glow);
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+  /* Shares easeOutCubic with the JS counter so the bar and the number
+     arrive together. */
+  animation: intro-progress var(--intro-progress-duration, 1500ms) var(--ease-out-cubic)
+    var(--intro-progress-delay, 320ms) both;
+}
+
+.intro__count {
+  font-family: var(--font-mono), ui-sans-serif, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--color-fog);
+  /* Fixed-width digits: the counter changes 60x a second and must not
+     reflow the row while it does. */
+  font-variant-numeric: tabular-nums;
+}
+
+.intro__pct {
+  font-style: normal;
+  margin-inline-start: 0.15em;
+}
+
+@keyframes intro-line-in {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes intro-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes intro-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes intro-wipe {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-100%);
+    pointer-events: none;
+  }
+}
+
+@keyframes intro-lift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(18%);
+  }
+}
+
+/* Reduced motion: there is no intro at all. Hidden here rather than in JS
+   so it never paints, and Intro.tsx drops it from the DOM on mount
+   without ever locking scroll or focus. */
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none !important;
+  }
 }

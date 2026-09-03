@@ -4,6 +4,7 @@ import "./globals.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import SmoothScroll from "@/components/SmoothScroll";
+import Intro from "@/components/Intro";
 
 const fraunces = Fraunces({
   variable: "--font-fraunces",
@@ -39,10 +40,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${fraunces.variable} ${hankenGrotesk.variable} ${bigShoulders.variable} antialiased`}>
       <body className="min-h-screen bg-void text-paper">
-        <SmoothScroll />
-        <Nav />
-        <main>{children}</main>
-        <Footer />
+        <Intro />
+        {/* Wrapped so the intro can mark the whole site `inert` while it
+            covers the page — the overlay blocks pointer input on its own,
+            this keeps keyboard focus out too. */}
+        <div id="site-root">
+          <SmoothScroll />
+          <Nav />
+          <main>{children}</main>
+          <Footer />
+        </div>
       </body>
     </html>
   );
