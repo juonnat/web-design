@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { businessModel } from "@/config/business-model";
 import Reveal from "@/components/Reveal";
-import PlaceholderImage from "@/components/PlaceholderImage";
 import Button from "@/components/Button";
 
 export const metadata: Metadata = {
@@ -12,11 +11,11 @@ export const metadata: Metadata = {
 };
 
 /**
- * Until the studio sends photographs, this page shows one clearly-marked
- * stand-in per style rather than a wall of two dozen empty squares, and
- * points at the studio's own Instagram — which is where its real, current
- * work actually lives. Swap each PlaceholderImage for a real <Image> and
- * grow the tiles per style once the photos arrive.
+ * Until the studio sends photographs, this page stays text-led — a numbered
+ * list of styles rather than boxes labeled "photo placeholder", which reads
+ * as broken to a visitor — and points at the studio's own Instagram, which
+ * is where its real, current work actually lives. Swap this list for real
+ * photography per style once it arrives.
  */
 export default function GalleryPage() {
   const instagram = businessModel.social.instagram;
@@ -35,19 +34,15 @@ export default function GalleryPage() {
 
       {/* Staggered two-column layout — a 2x2 of identical squares is the
           default answer and reads as filler. The second column drops. */}
-      <div className="mt-16 grid gap-x-10 gap-y-12 md:mt-24 md:grid-cols-2">
+      <div className="mt-16 grid gap-x-10 gap-y-14 md:mt-24 md:grid-cols-2">
         {businessModel.galleryCategories.map((category, i) => (
           <Reveal
             key={category.name}
             delay={(i % 2) * 0.08}
             className={i % 2 === 1 ? "md:mt-24" : undefined}
           >
-            <PlaceholderImage
-              label={`${category.name} piece`}
-              aspect={i % 2 === 1 ? "aspect-[4/5]" : "aspect-[5/4]"}
-              image="/placeholders/artist-station.svg"
-            />
-            <h2 className="voice-label mt-6 text-heading-sm text-cream">{category.name}</h2>
+            <p className="voice-label text-label text-driftwood">{String(i + 1).padStart(2, "0")}</p>
+            <h2 className="voice-label mt-2 text-heading-sm text-cream">{category.name}</h2>
             <p className="voice-body mt-3 max-w-md text-[17px] leading-relaxed text-cream/70">
               {category.description}
             </p>
