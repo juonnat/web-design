@@ -6,8 +6,8 @@ const CALLOUTS = [
     body: "A scheduled shoot of real jobs in progress — not stock photos, not phone snapshots.",
   },
   {
-    label: "Video walkthrough",
-    body: "A 30-second tour of the crew, the process, and the results, embedded right on the homepage.",
+    label: "Real footage, not stock",
+    body: "That driveway timelapse at the top of the page is actual footage, not a stock photo pair — scroll back up and watch it loop.",
   },
   {
     label: "AI assistant",

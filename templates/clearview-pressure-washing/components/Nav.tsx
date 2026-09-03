@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 const LINKS = [
-  { href: "#services", label: "Services" },
-  { href: "#work", label: "Our Work" },
-  { href: "#contact", label: "Contact" },
+  { href: "/#services", label: "Services" },
+  { href: "/work", label: "Our Work" },
+  { href: "/#contact", label: "Contact" },
 ];
 
 export default function Nav() {
@@ -29,13 +29,13 @@ export default function Nav() {
 
         <nav className="hidden items-center gap-8 md:flex">
           {LINKS.map((link) => (
-            <a
+            <Link
               key={link.href}
               href={link.href}
               className="voice-label text-[12px] text-navy/70 transition-colors duration-200 hover:text-navy"
             >
               {link.label}
-            </a>
+            </Link>
           ))}
           <a
             href="tel:+16105550142"
@@ -66,14 +66,14 @@ export default function Nav() {
       {open && (
         <nav className="flex flex-col border-t border-concrete bg-white md:hidden" style={{ paddingInline: "var(--pad)" }}>
           {LINKS.map((link) => (
-            <a
+            <Link
               key={link.href}
               href={link.href}
               onClick={() => setOpen(false)}
               className="voice-label border-b border-concrete py-5 text-[13px] text-navy"
             >
               {link.label}
-            </a>
+            </Link>
           ))}
           <a
             href="tel:+16105550142"

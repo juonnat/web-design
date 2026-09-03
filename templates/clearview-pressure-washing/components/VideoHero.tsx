@@ -4,46 +4,28 @@ import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 
-// Percentage-based diagonal skew — adapts to any container aspect ratio,
-// so the same clip-path math works from a 375px phone to a 1440px desktop
-// without a breakpoint-specific angle.
-const SKEW = 10;
-
-function clipAt(percent: number) {
-  const p = Math.min(100, Math.max(0, percent));
-  const topX = Math.min(100, p + SKEW);
-  const botX = Math.max(0, p - SKEW);
-  return `polygon(0% 0%, ${topX}% 0%, ${botX}% 100%, 0% 100%)`;
-}
-
-const STATIC_REVEAL = 58;
-
-type WipeHeroProps = {
-  dirtySrc?: string;
-  cleanSrc?: string;
-};
-
 /**
- * The one signature moment on the page: a "dirty" photo underneath a
- * "clean" photo, the clean layer clipped by a diagonal that widens as the
- * hero scrolls through the viewport — curb appeal, restored, made literal.
+ * Full Production's signature moment: a real locked-off timelapse of a
+ * driveway going from stained to clean, not a stock photo — the tangible
+ * proof this tier includes actual footage, not just assembled assets.
  *
- * Mobile-first on purpose: the text block is a solid Navy panel that never
- * sits on top of the photo (the thing most likely to break at narrow
- * widths is overlay text losing contrast against a busy photo), and the
- * wipe itself uses percentage clip-path points rather than a fixed pixel
- * angle so it holds up from a 360px phone to a 1440px desktop without a
- * breakpoint-specific rewrite.
+ * Autoplay + loop rather than scroll-scrubbed video.currentTime: seeking a
+ * <video> on scroll is unreliable across browsers (mobile Safari especially),
+ * so "smooth" comes from a continuous loop plus a gentle scale-settle tied
+ * to scroll position instead — same "motion has mass" feel as the wipe
+ * hero on the other two tiers, without fighting browser video-seek support.
+ *
+ * Respects reduced-motion by not autoplaying at all: shows the static
+ * poster frame (the clean end state) instead, no scale animation.
  */
-export default function WipeHero({ dirtySrc, cleanSrc }: WipeHeroProps) {
+export default function VideoHero() {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start end", "end start"],
   });
-  const reveal = useTransform(scrollYProgress, [0.15, 0.75], [4, 100]);
-  const clipPath = useTransform(reveal, clipAt);
+  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [1.12, 1, 1.06]);
 
   return (
     <section ref={ref} className="relative overflow-hidden border-b border-concrete pt-24 md:pt-28">
@@ -81,41 +63,30 @@ export default function WipeHero({ dirtySrc, cleanSrc }: WipeHeroProps) {
         </div>
 
         <div className="relative aspect-[4/5] w-full overflow-hidden sm:aspect-[16/11] md:aspect-auto md:w-[58%]">
-          {dirtySrc ? (
+          {reduced ? (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
-              src={dirtySrc}
-              alt="A moss-covered roof before ClearView Pressure Washing"
+              src="/images/timelapse-poster.jpg"
+              alt="A driveway, cleaned by ClearView Pressure Washing"
               className="absolute inset-0 h-full w-full object-cover"
             />
           ) : (
-            <div className="absolute inset-0 bg-slate" aria-hidden />
-          )}
-
-          {cleanSrc ? (
-            <motion.img
-              src={cleanSrc}
-              alt="A clean terracotta roof after soft washing"
+            <motion.video
+              autoPlay
+              loop
+              muted
+              playsInline
+              poster="/images/timelapse-poster.jpg"
               className="absolute inset-0 h-full w-full object-cover"
-              style={{ clipPath: reduced ? clipAt(STATIC_REVEAL) : clipPath }}
-            />
-          ) : (
-            <motion.div
-              className="absolute inset-0 bg-spray-tint"
-              aria-hidden
-              style={{ clipPath: reduced ? clipAt(STATIC_REVEAL) : clipPath }}
-            />
+              style={{ scale }}
+              aria-label="Timelapse of a driveway being cleaned by ClearView Pressure Washing"
+            >
+              <source src="/videos/driveway-timelapse.mp4" type="video/mp4" />
+            </motion.video>
           )}
 
-          {/* The clip-path reveals the clean layer growing from the left
-              edge rightward, so bottom-left sits on the clean side and
-              top-right sits on the still-dirty base layer — labels match
-              that, not the reverse. */}
           <span className="voice-label absolute bottom-4 left-4 rounded-full bg-navy/80 px-3 py-1.5 text-[10px] text-white">
-            After
-          </span>
-          <span className="voice-label absolute right-4 top-4 rounded-full bg-navy/80 px-3 py-1.5 text-[10px] text-white">
-            Before
+            Real footage, not stock
           </span>
         </div>
       </div>
