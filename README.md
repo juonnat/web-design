@@ -58,19 +58,28 @@ filled surface per screen, a React Three Fiber hero. Not config-swappable like
 `business-model` — it's the visual bar new sites should be checked against, not
 a thing you copy-and-fill.
 
-### `clearview-pressure-washing`
+### `clearview-quick-shot` / `clearview-medium` / `clearview-pressure-washing`
 
-Reference build for sales use, not a client — a fictional pressure-washing
-business ("ClearView Pressure Washing") built to demo the three pricing
-tiers (Quick Shot / Medium / Full Production) in one scroll: hero and
-contact at the top (Quick Shot), a portfolio grid and testimonial
-placeholder further down (Medium), then photography/video/AI-assistant
-callouts at the bottom (Full Production). Deliberately its own light
-navy/white/spray-blue brand, not the house ORYZO palette — see
-`app/globals.css` for why. Safe to reuse indefinitely across prospect
-conversations; nothing about it ties to a real business. Live:
+Reference builds for sales use, not a client — three separate sites for a
+single fictional pressure-washing business ("ClearView Pressure Washing"),
+each built to literally show a prospect what one pricing tier gets them,
+per the client-asset-intake tier spec:
+
+| Site | Tier | What it has |
+| --- | --- | --- |
+| `clearview-quick-shot` | Quick Shot ($250) | Single page: hero, services, contact form. No logo mark (business name is the wordmark), no portfolio, no testimonials. |
+| `clearview-medium` | Medium ($450) | Multi-page (`/`, `/work`): adds a real logo (droplet mark + wordmark), a portfolio page, and a testimonials placeholder. |
+| `clearview-pressure-washing` | Full Production ($750-1000) | Everything in Medium, in one long scroll, plus photography/video/AI-assistant callouts and a live chat widget mockup. |
+
+All three share the same light navy/white/spray-blue brand — deliberately
+not the house ORYZO palette, see `app/globals.css` for why — and the same
+Unsplash-sourced photography (credited in each site's `Portfolio.tsx`/
+`page.tsx`). Safe to reuse indefinitely across prospect conversations;
+nothing about any of them ties to a real business.
+
+Live: [clearview-quick-shot.vercel.app](https://clearview-quick-shot.vercel.app) ·
+[clearview-medium.vercel.app](https://clearview-medium.vercel.app) ·
 [clearview-pressure-washing.vercel.app](https://clearview-pressure-washing.vercel.app)
-(portfolio/hero photos still pending — see placeholders on `/`).
 
 ### `scroll-frame-animation`
 
