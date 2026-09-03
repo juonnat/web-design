@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------
+   CLEARVIEW PRESSURE WASHING — fictional showcase build.
+   Brand brief overrides the repo's house ORYZO palette (see /CLAUDE.md):
+   this is a light, navy/white trade-business system, not warm-dark. House
+   *structure and motion* rules still apply — full-bleed, real type scale,
+   physics-based easing, honoring reduced-motion.
+--------------------------------------------------------------------- */
+
+:root {
+  --color-navy: #1b3a4b;
+  --color-white: #ffffff;
+  --color-spray: #3fa9dc;
+  --color-concrete: #d9d5c9;
+  --color-spray-tint: #eaf6fc;
+  --color-slate: #5c6b73;
+
+  --pad: clamp(18px, 4vw, 68px);
+
+  --ease-mass: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-slow: 1.2s;
+  --dur-med: 0.7s;
+  --dur-fast: 0.35s;
+}
+
+@theme inline {
+  --color-navy: var(--color-navy);
+  --color-white: var(--color-white);
+  --color-spray: var(--color-spray);
+  --color-concrete: var(--color-concrete);
+  --color-spray-tint: var(--color-spray-tint);
+  --color-slate: var(--color-slate);
+
+  --font-sans: var(--font-barlow);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+body {
+  background: var(--color-white);
+  color: var(--color-navy);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+.section {
+  padding-left: var(--pad);
+  padding-right: var(--pad);
+}
+
+/* Uppercase, tracked label voice — nav, eyebrows, buttons, captions. */
+.voice-label {
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Mixed-case, larger body voice — the only place long-form copy lives. */
+.voice-body {
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+}

@@ -58,6 +58,18 @@ filled surface per screen, a React Three Fiber hero. Not config-swappable like
 `business-model` — it's the visual bar new sites should be checked against, not
 a thing you copy-and-fill.
 
+### `clearview-pressure-washing`
+
+Reference build for sales use, not a client — a fictional pressure-washing
+business ("ClearView Pressure Washing") built to demo the three pricing
+tiers (Quick Shot / Medium / Full Production) in one scroll: hero and
+contact at the top (Quick Shot), a portfolio grid and testimonial
+placeholder further down (Medium), then photography/video/AI-assistant
+callouts at the bottom (Full Production). Deliberately its own light
+navy/white/spray-blue brand, not the house ORYZO palette — see
+`app/globals.css` for why. Safe to reuse indefinitely across prospect
+conversations; nothing about it ties to a real business.
+
 ### `scroll-frame-animation`
 
 A standalone, single-HTML-file scroll-scrubbed image-sequence animation
