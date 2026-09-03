@@ -85,7 +85,7 @@ export default function WipeHero({ dirtySrc, cleanSrc }: WipeHeroProps) {
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
               src={dirtySrc}
-              alt="A grimy driveway before ClearView Pressure Washing"
+              alt="A moss-covered roof before ClearView Pressure Washing"
               className="absolute inset-0 h-full w-full object-cover"
             />
           ) : (
@@ -95,7 +95,7 @@ export default function WipeHero({ dirtySrc, cleanSrc }: WipeHeroProps) {
           {cleanSrc ? (
             <motion.img
               src={cleanSrc}
-              alt="The same driveway, cleaned by ClearView Pressure Washing"
+              alt="A clean terracotta roof after soft washing"
               className="absolute inset-0 h-full w-full object-cover"
               style={{ clipPath: reduced ? clipAt(STATIC_REVEAL) : clipPath }}
             />
@@ -107,11 +107,15 @@ export default function WipeHero({ dirtySrc, cleanSrc }: WipeHeroProps) {
             />
           )}
 
+          {/* The clip-path reveals the clean layer growing from the left
+              edge rightward, so bottom-left sits on the clean side and
+              top-right sits on the still-dirty base layer — labels match
+              that, not the reverse. */}
           <span className="voice-label absolute bottom-4 left-4 rounded-full bg-navy/80 px-3 py-1.5 text-[10px] text-white">
-            Before
+            After
           </span>
           <span className="voice-label absolute right-4 top-4 rounded-full bg-navy/80 px-3 py-1.5 text-[10px] text-white">
-            After
+            Before
           </span>
         </div>
       </div>
