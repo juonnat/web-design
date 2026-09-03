@@ -36,8 +36,8 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="section border-t border-white/10 py-6">
-        <p className="voice-label text-[10px] text-white/40">
+      <div className="section border-t border-white/10 pb-24 pt-6 md:pb-6">
+        <p className="voice-label max-w-[calc(100%-7rem)] text-[10px] text-white/40 md:max-w-none">
           &copy; {new Date().getFullYear()} ClearView Pressure Washing — fictional showcase build, not a real business.
         </p>
       </div>
