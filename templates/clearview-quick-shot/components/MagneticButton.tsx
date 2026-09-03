@@ -12,6 +12,15 @@ import { cn } from "@/lib/utils";
  * scattered across every button on the page. Mouse-only by nature (no
  * mousemove on touch), so mobile tap targets are unaffected. Reduced-motion
  * users get a plain static button — no drift, no spring.
+ *
+ * The mouse-tracking div and the animated div are deliberately two
+ * separate elements. Measuring getBoundingClientRect() on the same
+ * element you're animating reads its already-shifted position on every
+ * subsequent mousemove, not its stable layout position — the offset then
+ * compounds against a moving target and the button overshoots/oscillates
+ * ("flies") instead of tracking the cursor smoothly, especially on fast
+ * mouse movement. The outer div here never moves, so its rect stays
+ * correct as the reference frame no matter how far the inner one drifts.
  */
 export function MagneticButton({
   children,
@@ -20,13 +29,13 @@ export function MagneticButton({
   children: React.ReactNode;
   className?: string;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const reducedMotion = useReducedMotion();
 
   function handleMove(e: React.MouseEvent<HTMLDivElement>) {
-    if (reducedMotion || !ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
+    if (reducedMotion || !containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
     const x = e.clientX - (rect.left + rect.width / 2);
     const y = e.clientY - (rect.top + rect.height / 2);
     setOffset({ x: x * 0.3, y: y * 0.3 });
@@ -37,15 +46,19 @@ export function MagneticButton({
   }
 
   return (
-    <motion.div
-      ref={ref}
+    <div
+      ref={containerRef}
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}
-      animate={{ x: offset.x, y: offset.y }}
-      transition={{ type: "spring", stiffness: 150, damping: 12, mass: 0.6 }}
       className={cn("inline-block", className)}
     >
-      {children}
-    </motion.div>
+      <motion.div
+        animate={{ x: offset.x, y: offset.y }}
+        transition={{ type: "spring", stiffness: 150, damping: 12, mass: 0.6 }}
+        className="inline-block"
+      >
+        {children}
+      </motion.div>
+    </div>
   );
 }
