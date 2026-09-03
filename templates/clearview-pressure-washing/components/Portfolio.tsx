@@ -6,13 +6,24 @@ export type PortfolioItem = {
   src?: string;
 };
 
+// Stock photography from Unsplash (free license, no attribution required,
+// credited here anyway) — illustrative only, not actual ClearView jobs,
+// since ClearView is a fictional showcase business (see /public/images
+// filenames + README). Swap for real client photos if this pattern is
+// ever reused for an actual client.
+// - house-wash.jpg: Sebastian Schuster
+// - driveway.jpg: web seo (webseoweb)
+// - roof-clean.jpg: ROCCO STOPPOLONI
+// - deck.jpg: Zac Gudakov
+// - gutter.jpg: Zachary Keimig
+// - patio-pavers.jpg: Kellen Riggin
 const ITEMS: PortfolioItem[] = [
-  { label: "House wash — Allentown", span: "wide" },
-  { label: "Driveway — Bethlehem" },
-  { label: "Roof soft wash — Easton", span: "tall" },
-  { label: "Deck restoration — Emmaus" },
-  { label: "Gutter clear — Whitehall" },
-  { label: "Patio pavers — Allentown", span: "wide" },
+  { label: "House wash — Allentown", span: "wide", src: "/images/house-wash.jpg" },
+  { label: "Driveway — Bethlehem", src: "/images/driveway.jpg" },
+  { label: "Roof soft wash — Easton", span: "tall", src: "/images/roof-clean.jpg" },
+  { label: "Deck restoration — Emmaus", src: "/images/deck.jpg" },
+  { label: "Gutter clear — Whitehall", src: "/images/gutter.jpg" },
+  { label: "Patio pavers — Allentown", span: "wide", src: "/images/patio-pavers.jpg" },
 ];
 
 function spanClass(span: PortfolioItem["span"]) {

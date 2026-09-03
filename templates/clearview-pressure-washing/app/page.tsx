@@ -9,7 +9,9 @@ import AIChatWidget from "@/components/AIChatWidget";
 export default function Home() {
   return (
     <>
-      <WipeHero />
+      {/* hero-dirty.jpg: Barb McMahon (mossy roof) / hero-clean.jpg: ROCCO
+          STOPPOLONI (clean terracotta roof) — Unsplash free license. */}
+      <WipeHero dirtySrc="/images/hero-dirty.jpg" cleanSrc="/images/hero-clean.jpg" />
       <Services />
       <Portfolio />
       <Testimonials />
