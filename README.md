@@ -68,7 +68,9 @@ placeholder further down (Medium), then photography/video/AI-assistant
 callouts at the bottom (Full Production). Deliberately its own light
 navy/white/spray-blue brand, not the house ORYZO palette — see
 `app/globals.css` for why. Safe to reuse indefinitely across prospect
-conversations; nothing about it ties to a real business.
+conversations; nothing about it ties to a real business. Live:
+[clearview-pressure-washing.vercel.app](https://clearview-pressure-washing.vercel.app)
+(portfolio/hero photos still pending — see placeholders on `/`).
 
 ### `scroll-frame-animation`
 
