@@ -52,7 +52,7 @@ export type BusinessModel = {
 
 export const businessModel: BusinessModel = {
   name: "Rewind Tattoo Co",
-  tagline: "Custom tattoo & piercing studio in Glen Burnie, MD.",
+  tagline: "Custom tattoo studio in Glen Burnie, MD.",
   address: "7310 Ritchie Hwy, Suite 242, Glen Burnie, MD 21061",
   phone: "(443) 251-9866",
   email: undefined,

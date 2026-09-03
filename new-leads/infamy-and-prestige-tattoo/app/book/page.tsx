@@ -16,6 +16,16 @@ export default function BookPage() {
       <Reveal>
         <p className="voice-label text-label text-ember">Visit Us</p>
         <h1 className="voice-label mt-3 text-[clamp(2.25rem,7vw,4rem)] leading-[0.95] text-cream">Book a Session</h1>
+        {/* Both statements come from the studio's own Instagram bio —
+            "Appointments encouraged / Walk-ins welcomed". */}
+        {(businessModel.booking.appointmentsEncouraged || businessModel.booking.walkInsWelcome) && (
+          <p className="voice-body mt-6 max-w-xl text-[17px] leading-relaxed text-cream/70">
+            {businessModel.booking.appointmentsEncouraged &&
+              "The studio would rather you booked a time, so it can put the right artist and enough of the day aside for your piece. "}
+            {businessModel.booking.walkInsWelcome &&
+              "Walk-ins are welcome too — come by during opening hours and you get seen once a chair frees up."}
+          </p>
+        )}
       </Reveal>
 
       <div className="mt-12 grid gap-10 md:mt-16 md:grid-cols-2 md:gap-16">
@@ -27,6 +37,14 @@ export default function BookPage() {
               </a>
             ) : (
               <span className="voice-label text-label text-cream">{businessModel.phone}</span>
+            )}
+            {businessModel.email && (
+              <a
+                href={`mailto:${businessModel.email}`}
+                className="voice-body text-[17px] text-cream/70 hover:text-cream"
+              >
+                {businessModel.email}
+              </a>
             )}
             <a
               href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(businessModel.address)}`}

@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { businessModel } from "@/config/business-model";
 
 // Route segment config for this generated image.
+export const alt = `${businessModel.name} — ${businessModel.tagline}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -9,11 +10,16 @@ export const contentType = "image/png";
 // this repo's placeholder-photo convention (see components/PlaceholderImage.tsx).
 // Colors mirror the metallic gunmetal palette in app/globals.css.
 // Best-effort "City, ST" pulled from the free-text address field, e.g.
-// "22 N Mulberry St, Hagerstown, MD" -> "Hagerstown, MD". Falls back to the
-// full address string if it doesn't parse into the expected shape.
+// "22 N Mulberry St, Hagerstown, MD 21742" -> "Hagerstown, MD". Strips a
+// trailing ZIP off the last part since a ZIP doesn't belong in a
+// city/state eyebrow. Falls back to the full address string if it
+// doesn't parse into the expected shape.
 function locationLabel(address: string): string {
   const parts = address.split(",").map((p) => p.trim());
-  return parts.length >= 2 ? parts.slice(-2).join(", ") : address;
+  if (parts.length < 2) return address;
+  const [city, stateZip] = parts.slice(-2);
+  const state = stateZip.replace(/\s*\d{5}(?:-\d{4})?$/, "").trim();
+  return state ? `${city}, ${state}` : `${city}, ${stateZip}`;
 }
 
 export default async function Image() {

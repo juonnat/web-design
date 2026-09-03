@@ -8,9 +8,11 @@ import { businessModel } from "@/config/business-model";
 import Button from "@/components/Button";
 import { hasRealPhone, telHref } from "@/lib/phone";
 
+// No /artists entry: the studio has not published a roster, and a nav
+// link to a page we cannot honestly fill is worse than no link at all.
+// Add one back here the moment the client supplies real artist names.
 const links = [
   { href: "/", label: "Home" },
-  { href: "/artists", label: "Artists" },
   { href: "/gallery", label: "Gallery" },
   { href: "/book", label: "Book" },
 ];
@@ -62,12 +64,16 @@ export default function Nav() {
           </div>
         )}
 
+        {/* 12px `text-label` with line-height 1 gives a ~12px content box,
+            so the hit area is set explicitly: min-h-11 matches the 44px
+            floor Button.tsx uses, and the negative margin keeps the glyph
+            optically flush with the page inset. WCAG 2.2 SC 2.5.8. */}
         <button
           type="button"
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
-          className="voice-label shrink-0 text-label text-cream md:hidden"
+          className="voice-label -mr-3 flex min-h-11 shrink-0 items-center px-3 text-label text-cream md:hidden"
         >
           {open ? "Close" : "Menu"}
         </button>

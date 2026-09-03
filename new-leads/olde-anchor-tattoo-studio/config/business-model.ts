@@ -52,7 +52,7 @@ export type BusinessModel = {
 
 export const businessModel: BusinessModel = {
   name: "Olde Anchor Tattoo Studio",
-  tagline: "Custom tattoo & piercing studio in Oswego, NY.",
+  tagline: "Custom tattoo studio in Oswego, NY.",
   address: "171 West 1st St, Oswego, NY 13126",
   phone: "(315) 312-0284",
   email: undefined,

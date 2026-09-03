@@ -2,10 +2,16 @@ import type { Metadata } from "next";
 import { businessModel } from "@/config/business-model";
 import Reveal from "@/components/Reveal";
 import PlaceholderImage from "@/components/PlaceholderImage";
+import Button from "@/components/Button";
+import { InstagramIcon } from "@/components/icons/SocialIcons";
+
+const hasRoster = Boolean(businessModel.owner.name) || businessModel.artists.length > 0;
 
 export const metadata: Metadata = {
   title: `Artists | ${businessModel.name}`,
-  description: `Meet the artists behind ${businessModel.name}, a custom tattoo & piercing studio at ${businessModel.address}.`,
+  description: hasRoster
+    ? `Meet the artists behind ${businessModel.name}, a custom tattoo & piercing studio at ${businessModel.address}.`
+    : `${businessModel.name}, a tattoo studio at ${businessModel.address}. Reach out to find the right artist for your piece.`,
 };
 
 export default function ArtistsPage() {
@@ -43,6 +49,32 @@ export default function ArtistsPage() {
             </Reveal>
           ))}
         </div>
+      )}
+
+      {!hasRoster && (
+        <Reveal delay={0.1} className="mt-12 max-w-xl md:mt-16">
+          <p className="voice-body text-[17px] leading-relaxed text-cream/70">
+            We&apos;re still putting together artist profiles for the site. For a look at current
+            work, follow {businessModel.name} on Instagram, or book a consultation and we&apos;ll
+            get you set up with the right artist.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <Button href="/book" variant="outline">
+              Book a Consultation
+            </Button>
+            {businessModel.social.instagram && (
+              <a
+                href={businessModel.social.instagram}
+                target="_blank"
+                rel="noreferrer"
+                className="voice-label inline-flex items-center gap-2 text-label text-cream/70 hover:text-cream"
+              >
+                <InstagramIcon className="h-4 w-4" />
+                View work on Instagram
+              </a>
+            )}
+          </div>
+        </Reveal>
       )}
     </div>
   );

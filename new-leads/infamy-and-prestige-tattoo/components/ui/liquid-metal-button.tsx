@@ -4,7 +4,96 @@ import { liquidMetalFragmentShader, ShaderMount } from "@paper-design/shaders";
 import { useReducedMotion } from "framer-motion";
 import { Sparkles } from "lucide-react";
 import type React from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+
+/* ---------------------------------------------------------------------
+   WebGL2 availability, tracked outside React.
+
+   ShaderMount calls canvas.getContext("webgl2") and *throws* when it comes
+   back null — which happens on any browser with hardware acceleration off,
+   a blocklisted GPU, `webgl.disabled` set, or an exhausted context limit.
+   Thrown from inside useEffect with no error boundary in the tree, React
+   unwinds to Next's global error page and the entire site is replaced by an
+   error screen. This is the primary CTA on every page, so that failure mode
+   is unacceptable; below, it degrades to the plain cream pill instead.
+
+   Support is a property of the browser, not of any one button, so it lives
+   in a module-level store shared by every LiquidMetalButton on the page:
+   the first one to discover the problem switches all of them over, and
+   nothing has to setState from inside an effect to do it.
+--------------------------------------------------------------------- */
+type GlListener = () => void;
+
+const glListeners = new Set<GlListener>();
+let glUnavailable = false;
+
+function subscribeGl(listener: GlListener) {
+  glListeners.add(listener);
+  return () => {
+    glListeners.delete(listener);
+  };
+}
+
+const getGlSnapshot = () => glUnavailable;
+// SSR and the first hydration render both assume the shader will work, so
+// the markup matches; a failure flips it one render later.
+const getGlServerSnapshot = () => false;
+
+function reportGlUnavailable() {
+  if (glUnavailable) return;
+  glUnavailable = true;
+  for (const listener of glListeners) listener();
+}
+
+let webgl2Probe: boolean | null = null;
+
+/** Cheap one-off probe: can this browser give us a WebGL2 context at all? */
+function supportsWebGl2() {
+  if (webgl2Probe !== null) return webgl2Probe;
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1;
+    canvas.height = 1;
+    const gl = canvas.getContext("webgl2");
+    if (!gl) {
+      webgl2Probe = false;
+      return webgl2Probe;
+    }
+    // Release the probe context immediately — browsers cap the number of
+    // live WebGL contexts (commonly 16) and every button on the page needs
+    // one of them.
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    webgl2Probe = true;
+  } catch {
+    webgl2Probe = false;
+  }
+  return webgl2Probe;
+}
+
+/**
+ * Engraved-label ink.
+ *
+ * The vendor default of #666666 fails WCAG AA against the pill gradient it
+ * sits on: 2.84:1 on the #202020 top stop and 3.66:1 on the #000000 bottom
+ * stop, where 14px text needs 4.5:1 — on the two most important strings on
+ * the site ("Book a Session" and "Call to Book"). #a5aab2 measures 6.98:1
+ * and 8.99:1 against those same two stops and still reads as engraved metal
+ * rather than painted-on white.
+ *
+ * Deliberately not --color-ember-accent (#9a9fa8): per /CLAUDE.md the accent
+ * never touches an interactive element.
+ */
+const LABEL_INK = "#a5aab2";
+
+/**
+ * Plain-pill fallback styling. Mirrors Button.tsx's `base` + `variants.filled`
+ * verbatim; it is duplicated rather than imported because Button.tsx imports
+ * *this* module and the reverse import would be circular. Keep the two in
+ * sync. Focus is covered by the global `:focus-visible` rule in globals.css —
+ * nothing here sets `outline-none`.
+ */
+const FALLBACK_BASE =
+  "voice-label inline-flex min-h-11 items-center justify-center gap-2 py-3.5 text-label transition-[color,background-color,border-color,transform] duration-300 ease-[var(--ease-mass)] active:scale-[0.98] rounded-[var(--radius-pill)] bg-cream text-shadow hover:bg-cream/85";
 
 interface LiquidMetalButtonProps {
   label?: string;
@@ -20,7 +109,9 @@ interface LiquidMetalButtonProps {
 
 /**
  * WebGL liquid-metal shader button. Requires a browser GL context, so it
- * must only ever be rendered from a "use client" tree — never during SSR.
+ * must only ever be rendered from a "use client" tree — never during SSR —
+ * and it falls back to the plain cream pill wherever that context is
+ * unavailable.
  */
 export function LiquidMetalButton({
   label = "Get Started",
@@ -40,6 +131,7 @@ export function LiquidMetalButton({
   const buttonRef = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
   const rippleId = useRef(0);
   const reduceMotion = useReducedMotion();
+  const shaderBroken = useSyncExternalStore(subscribeGl, getGlSnapshot, getGlServerSnapshot);
 
   const dimensions = useMemo(() => {
     if (viewMode === "icon") {
@@ -75,8 +167,16 @@ export function LiquidMetalButton({
       document.head.appendChild(style);
     }
 
-    if (shaderRef.current) {
-      shaderMount.current?.dispose();
+    if (!shaderRef.current) return;
+
+    // Gate before constructing: ShaderMount throws on a missing context.
+    if (!supportsWebGl2()) {
+      reportGlUnavailable();
+      return;
+    }
+
+    shaderMount.current?.dispose();
+    try {
       shaderMount.current = new ShaderMount(
         shaderRef.current,
         liquidMetalFragmentShader,
@@ -102,6 +202,14 @@ export function LiquidMetalButton({
         undefined,
         0,
       );
+    } catch (error) {
+      // Belt and braces: the probe above can pass and construction still
+      // fail (context limit hit between the two, driver reset, …). Swallow
+      // it here so it never unwinds React into the global error page.
+      console.warn("Liquid-metal shader unavailable — falling back to the plain pill CTA.", error);
+      shaderMount.current = null;
+      reportGlUnavailable();
+      return;
     }
 
     return () => {
@@ -141,6 +249,24 @@ export function LiquidMetalButton({
     onClick?.();
   };
 
+  // No WebGL2: same element semantics, same routing, plain pill treatment.
+  // External/tel/mailto targets keep their real <a href>; internal routes
+  // stay a <button> whose onClick is Button.tsx's router.push.
+  if (shaderBroken) {
+    const fallbackClass = `${FALLBACK_BASE} ${viewMode === "icon" ? "px-3.5" : "px-6"}`;
+    const content = viewMode === "icon" ? <Sparkles size={16} aria-hidden /> : label;
+
+    return href ? (
+      <a href={href} className={fallbackClass} aria-label={label} onClick={onClick}>
+        {content}
+      </a>
+    ) : (
+      <button type="button" className={fallbackClass} aria-label={label} onClick={onClick}>
+        {content}
+      </button>
+    );
+  }
+
   return (
     <div className="relative inline-block">
       <div style={{ perspective: "1000px", perspectiveOrigin: "50% 50%" }}>
@@ -174,14 +300,14 @@ export function LiquidMetalButton({
             {viewMode === "icon" && (
               <Sparkles
                 size={16}
-                style={{ color: "#666666", filter: "drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.5))" }}
+                style={{ color: LABEL_INK, filter: "drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.5))" }}
               />
             )}
             {viewMode === "text" && (
               <span
                 style={{
                   fontSize: "14px",
-                  color: "#666666",
+                  color: LABEL_INK,
                   fontWeight: 400,
                   textShadow: "0px 1px 2px rgba(0, 0, 0, 0.5)",
                   whiteSpace: "nowrap",

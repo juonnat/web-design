@@ -1,10 +1,23 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { motion, useReducedMotion } from "framer-motion";
+import { useEffect, useState } from "react";
 import { businessModel } from "@/config/business-model";
 import Button from "@/components/Button";
-import { HeroFuturistic } from "@/components/ui/hero-futuristic";
 import { hasRealPhone, telHref } from "@/lib/phone";
+
+/**
+ * Code-split: this pulls in @react-three/fiber + three/webgpu (~1.5MB
+ * uncompressed / ~400KB+ gzipped) for a purely decorative overlay. Loading
+ * it via next/dynamic with ssr:false keeps that weight out of the homepage's
+ * initial/shared bundle — it fetches asynchronously after hydration instead.
+ * A brief pop-in is fine since the hero photo is always the real fallback.
+ */
+const HeroFuturistic = dynamic(
+  () => import("@/components/ui/hero-futuristic").then((m) => m.HeroFuturistic),
+  { ssr: false },
+);
 
 /**
  * Real studio photography hasn't been supplied yet, so the hero sits on a
@@ -18,6 +31,18 @@ export default function Hero() {
   const reduceMotion = useReducedMotion();
   const ease = [0.16, 1, 0.3, 1] as const;
 
+  // Gate the WebGPU overlay behind an explicit client-side capability + motion
+  // check. HeroFuturistic already self-gates on "gpu" in navigator at runtime,
+  // but next/dynamic still fetches its ~400KB+ gzipped chunk as soon as the
+  // component is rendered. Not rendering it at all for reduced-motion users
+  // and browsers without WebGPU keeps that chunk off the wire entirely for
+  // them — the hero photo + gradient are the real fallback either way.
+  const [showFuturistic, setShowFuturistic] = useState(false);
+  useEffect(() => {
+    const supportsWebgpu = typeof navigator !== "undefined" && "gpu" in navigator;
+    setShowFuturistic(supportsWebgpu && !reduceMotion);
+  }, [reduceMotion]);
+
   return (
     <section className="section relative flex min-h-[100svh] flex-col justify-end overflow-hidden pb-16 pt-32">
       <div
@@ -30,7 +55,7 @@ export default function Hero() {
         className="pointer-events-none absolute inset-0 border border-border"
         style={{ background: "linear-gradient(0deg, var(--color-shadow) 5%, color-mix(in srgb, var(--color-shadow) 55%, transparent) 55%, color-mix(in srgb, var(--color-shadow) 25%, transparent) 100%)" }}
       />
-      <HeroFuturistic />
+      {showFuturistic && <HeroFuturistic />}
       {/* Full-opacity driftwood (not /70) — at this 8px legal size, the
           diluted opacity drops below WCAG AA contrast against the dark
           canvas even with the lightened token in globals.css. */}

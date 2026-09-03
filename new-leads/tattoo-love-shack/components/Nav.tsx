@@ -67,7 +67,7 @@ export default function Nav() {
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
-          className="voice-label shrink-0 text-label text-cream md:hidden"
+          className="voice-label -m-2.5 flex min-h-11 min-w-11 shrink-0 items-center justify-center p-2.5 text-label text-cream md:hidden"
         >
           {open ? "Close" : "Menu"}
         </button>

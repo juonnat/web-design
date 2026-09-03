@@ -20,6 +20,14 @@ export default function Footer() {
           ) : (
             <span className="voice-label text-label text-cream/80">{businessModel.phone}</span>
           )}
+          {businessModel.email && (
+            <a
+              href={`mailto:${businessModel.email}`}
+              className="voice-body text-[15px] text-cream/70 hover:text-cream"
+            >
+              {businessModel.email}
+            </a>
+          )}
           <a
             href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(businessModel.address)}`}
             target="_blank"
@@ -32,9 +40,6 @@ export default function Footer() {
 
         <div className="flex flex-col gap-4">
           <nav className="flex flex-wrap gap-x-5 gap-y-2">
-            <Link href="/artists" className="voice-label text-label text-cream/70 hover:text-cream">
-              Artists
-            </Link>
             <Link href="/gallery" className="voice-label text-label text-cream/70 hover:text-cream">
               Gallery
             </Link>

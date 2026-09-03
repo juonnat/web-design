@@ -17,8 +17,8 @@ export default function GalleryPage() {
         <p className="voice-label text-label text-ember">Portfolio</p>
         <h1 className="voice-label mt-3 text-[clamp(2.25rem,7vw,4rem)] leading-[0.95] text-cream">Gallery</h1>
         <p className="voice-body mt-4 max-w-xl text-[17px] leading-relaxed text-cream/70">
-          Drop real photography into the placeholders below, organized by {businessModel.name}&apos;s work
-          categories.
+          A look at the styles {businessModel.name} works in, sorted by category. Full portfolio
+          photography is on its way.
         </p>
       </Reveal>
 

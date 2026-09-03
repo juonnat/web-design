@@ -58,7 +58,7 @@ export const businessModel: BusinessModel = {
   email: undefined,
   hours: [
     { day: "Mon", time: "Closed" },
-    { day: "Tue–Thu", time: "12pm – 6pm" },
+    { day: "Tue, Thu", time: "12pm – 6pm" },
     { day: "Wed, Fri–Sat", time: "12pm – 8pm" },
     { day: "Sun", time: "Closed" },
   ],

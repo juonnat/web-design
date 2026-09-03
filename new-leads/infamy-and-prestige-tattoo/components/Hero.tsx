@@ -1,21 +1,47 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
+import dynamic from "next/dynamic";
+import { useSyncExternalStore } from "react";
 import { businessModel } from "@/config/business-model";
 import Button from "@/components/Button";
-import { HeroFuturistic } from "@/components/ui/hero-futuristic";
 import { hasRealPhone, telHref } from "@/lib/phone";
 
 /**
+ * The decorative WebGPU overlay drags in three.js + TSL + BloomNode — about
+ * 1.5MB of uncompressed JS for something only WebGPU browsers ever render.
+ * A static import puts that chunk in the homepage's initial <script> set for
+ * *every* visitor, so it is code-split here and the import is not even
+ * requested until we know the browser can run it and the user hasn't asked
+ * for reduced motion. Gating render alone (as the component does internally)
+ * would still cost the download and the main-thread parse.
+ */
+const HeroFuturistic = dynamic(
+  () => import("@/components/ui/hero-futuristic").then((m) => m.HeroFuturistic),
+  { ssr: false },
+);
+
+/**
+ * WebGPU support is a browser capability, not component state. Reading it
+ * through useSyncExternalStore keeps SSR and the first hydration render
+ * agreeing on "no" and then re-renders once, instead of the setState-in-
+ * effect cascade the same check used to do.
+ */
+const subscribeNever = () => () => {};
+const hasWebGpu = () => typeof navigator !== "undefined" && "gpu" in navigator;
+const noWebGpu = () => false;
+
+/**
  * Real studio photography hasn't been supplied yet, so the hero sits on a
- * generic stock tattoo-parlor photo rather than this studio's own — swap
- * `/placeholders/hero-parlor.jpg` for a real photo once the client sends
- * one. HeroFuturistic is a decorative animated overlay (WebGPU scan-line +
- * bloom); it renders nothing on unsupported browsers, so the photo behind
- * it is always the real fallback, never a blank canvas.
+ * neutral dark ground (`/placeholders/hero-parlor.svg`) rather than this
+ * studio's own photo — swap that background for a real image once the client
+ * sends one. HeroFuturistic is a decorative animated overlay (WebGPU
+ * scan-line + bloom); it is skipped entirely on unsupported browsers, so the
+ * ground behind it is always the real fallback, never a blank canvas.
  */
 export default function Hero() {
   const reduceMotion = useReducedMotion();
+  const webgpu = useSyncExternalStore(subscribeNever, hasWebGpu, noWebGpu);
   const ease = [0.16, 1, 0.3, 1] as const;
 
   return (
@@ -30,10 +56,7 @@ export default function Hero() {
         className="pointer-events-none absolute inset-0 border border-border"
         style={{ background: "linear-gradient(0deg, var(--color-shadow) 5%, color-mix(in srgb, var(--color-shadow) 55%, transparent) 55%, color-mix(in srgb, var(--color-shadow) 25%, transparent) 100%)" }}
       />
-      <HeroFuturistic />
-      <p className="voice-label absolute bottom-3 right-[var(--pad)] text-legal text-driftwood/70">
-        Photo placeholder
-      </p>
+      {webgpu && !reduceMotion && <HeroFuturistic />}
 
       <motion.p
         initial={reduceMotion ? undefined : { opacity: 0, y: 12 }}

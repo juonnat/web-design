@@ -56,7 +56,11 @@ export const businessModel: BusinessModel = {
   address: "1779 Springfield Ave, Maplewood, NJ 07040",
   phone: "(908) 573-3626",
   email: undefined,
-  hours: [{ day: "Hours", time: "Call to confirm" }],
+  hours: [
+    { day: "Mon–Thu", time: "11am – 7pm" },
+    { day: "Fri–Sat", time: "11am – 9pm" },
+    { day: "Sun", time: "11am – 7pm" },
+  ],
   trustBadges: [],
   owner: { name: "", bio: "" },
   artists: [],

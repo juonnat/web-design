@@ -3,7 +3,7 @@
 import { Canvas, extend, useFrame, useThree } from "@react-three/fiber";
 import { useAspect, useTexture } from "@react-three/drei";
 import { useReducedMotion } from "framer-motion";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import * as THREE from "three/webgpu";
 import { bloom } from "three/examples/jsm/tsl/display/BloomNode.js";
 import type { Mesh } from "three";
@@ -26,31 +26,34 @@ import {
   vec3,
 } from "three/tsl";
 
-// biome-ignore lint/suspicious/noExplicitAny: three/webgpu's namespace export doesn't match R3F's Catalogue type
-extend(THREE as any);
+// three/webgpu's namespace export is a module record, not the object literal
+// R3F's Catalogue type describes, so it has to be cast — but through
+// `unknown` to the real parameter type rather than through `any`.
+extend(THREE as unknown as Parameters<typeof extend>[0]);
 
 const WIDTH = 300;
 const HEIGHT = 300;
 
+/** A TSL uniform seen through the only face the frame loop touches. */
+type MutableUniform = { value: number };
+
 /**
  * WebGPU-only visual (async THREE.WebGPURenderer.init()). Browsers without
- * WebGPU never get here — HeroFuturistic gates this whole tree behind a
- * client-mount + support check and falls back to nothing (the photo behind
- * it) rather than a blank canvas. See hero-futuristic-wrapper usage in
- * Hero.tsx: this is a decorative overlay, never the only visual.
+ * WebGPU never get here — Hero.tsx code-splits this module and only imports
+ * it once the support check has passed, and HeroFuturistic below re-checks
+ * and falls back to nothing (the ground behind it) rather than a blank
+ * canvas. This is a decorative overlay, never the only visual.
  */
 const PostProcessing = ({ strength = 1, threshold = 1 }: { strength?: number; threshold?: number }) => {
   const { gl, scene, camera } = useThree();
-  const progressRef = useRef({ value: 0 });
 
-  const render = useMemo(() => {
+  const { render, scanProgress } = useMemo(() => {
     const postProcessing = new THREE.PostProcessing(gl as unknown as THREE.WebGPURenderer);
     const scenePass = pass(scene, camera);
     const scenePassColor = scenePass.getTextureNode("output");
     const bloomPass = bloom(scenePassColor, strength, 0.5, threshold);
 
     const uScanProgress = uniform(0);
-    progressRef.current = uScanProgress as unknown as { value: number };
 
     const scanPos = float(uScanProgress.value);
     const uvY = uv().y;
@@ -66,11 +69,21 @@ const PostProcessing = ({ strength = 1, threshold = 1 }: { strength?: number; th
     const final = saturation(withScanEffect.add(bloomPass), 0);
 
     postProcessing.outputNode = final;
-    return postProcessing;
+    return { render: postProcessing, scanProgress: uScanProgress as unknown as MutableUniform };
   }, [camera, gl, scene, strength, threshold]);
 
+  // The frame loop writes to the uniform 60 times a second. Reach it through
+  // a ref assigned in an effect — never assigned during render — so nothing
+  // React handed out during render is mutated afterwards.
+  const progressRef = useRef<MutableUniform | null>(null);
+  useEffect(() => {
+    progressRef.current = scanProgress;
+  }, [scanProgress]);
+
   useFrame(({ clock }) => {
-    progressRef.current.value = Math.sin(clock.getElapsedTime() * 0.5) * 0.5 + 0.5;
+    if (progressRef.current) {
+      progressRef.current.value = Math.sin(clock.getElapsedTime() * 0.5) * 0.5 + 0.5;
+    }
     render.renderAsync();
   }, 1);
 
@@ -78,13 +91,11 @@ const PostProcessing = ({ strength = 1, threshold = 1 }: { strength?: number; th
 };
 
 const Scene = ({ textureSrc, depthSrc }: { textureSrc: string; depthSrc: string }) => {
+  // useTexture suspends until both maps are decoded, so by the time this
+  // renders the textures are ready — no "loaded?" state, and no setState
+  // from an effect, is needed to know that.
   const [rawMap, depthMap] = useTexture([textureSrc, depthSrc]);
   const meshRef = useRef<Mesh>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    if (rawMap && depthMap) setVisible(true);
-  }, [rawMap, depthMap]);
 
   const { material, uniforms } = useMemo(() => {
     const uPointer = uniform(new THREE.Vector2(0));
@@ -109,22 +120,33 @@ const Scene = ({ textureSrc, depthSrc }: { textureSrc: string; depthSrc: string 
     const material = new THREE.MeshBasicNodeMaterial({
       colorNode: final,
       transparent: true,
+      // Starts fully transparent and is lerped up to its resting opacity by
+      // the frame loop below, so the overlay fades in instead of popping.
       opacity: 0,
     });
 
     return { material, uniforms: { uPointer, uProgress } };
   }, [rawMap, depthMap]);
 
+  // Same reasoning as PostProcessing: the per-frame writes go through a ref,
+  // not through the object useMemo returned during render.
+  const uniformsRef = useRef<typeof uniforms | null>(null);
+  useEffect(() => {
+    uniformsRef.current = uniforms;
+  }, [uniforms]);
+
   const [w, h] = useAspect(WIDTH, HEIGHT);
 
   useFrame(({ clock }) => {
-    uniforms.uProgress.value = Math.sin(clock.getElapsedTime() * 0.5) * 0.5 + 0.5;
+    const live = uniformsRef.current;
+    if (live) live.uProgress.value = Math.sin(clock.getElapsedTime() * 0.5) * 0.5 + 0.5;
     const mat = meshRef.current?.material as THREE.MeshBasicNodeMaterial | undefined;
-    if (mat) mat.opacity = THREE.MathUtils.lerp(mat.opacity, visible ? 0.4 : 0, 0.07);
+    if (mat) mat.opacity = THREE.MathUtils.lerp(mat.opacity, 0.4, 0.07);
   });
 
   useFrame(({ pointer }) => {
-    uniforms.uPointer.value = pointer;
+    const live = uniformsRef.current;
+    if (live) live.uPointer.value = pointer;
   });
 
   const scaleFactor = 0.65;
@@ -142,9 +164,9 @@ type HeroFuturisticProps = {
 
 /**
  * Decorative animated overlay (chrome scan-line + bloom + parallax grid)
- * meant to sit above a real placeholder photo, not replace it — the
- * abstract shader texture has no tattoo-parlor content of its own. See
- * Hero.tsx for how it's layered.
+ * meant to sit above the hero ground, not replace it — the abstract shader
+ * texture has no tattoo-parlor content of its own. See Hero.tsx for how it's
+ * layered.
  */
 function HeroFuturisticCanvas({ textureSrc, depthSrc }: HeroFuturisticProps) {
   return (
@@ -166,27 +188,30 @@ function HeroFuturisticCanvas({ textureSrc, depthSrc }: HeroFuturisticProps) {
 const DEFAULT_TEXTURE = "/hero-futuristic/texture.png";
 const DEFAULT_DEPTH = "/hero-futuristic/depth.webp";
 
+// WebGPU support is a browser capability rather than component state, so it
+// is read as an external store: the server and the first hydration render
+// both answer "no", and a supporting browser flips it in one extra render —
+// no setState cascade from inside an effect.
+const subscribeNever = () => () => {};
+const hasWebGpu = () => typeof navigator !== "undefined" && "gpu" in navigator;
+const noWebGpu = () => false;
+
 /**
- * Public entry point. Renders nothing until mounted client-side (WebGPU
- * can't run during SSR), nothing at all if the browser has no WebGPU, and
- * nothing at all if the user prefers reduced motion — this is a purely
- * decorative continuous animation loop (scan-line + bloom + parallax
- * grid), so per CLAUDE.md it must not run under prefers-reduced-motion.
- * The photo/gradient behind it in Hero.tsx is always the real fallback,
- * so skipping it entirely is safe (no blank-canvas risk).
+ * Public entry point, and the second line of defence: Hero.tsx already
+ * refuses to even import this module without WebGPU and with reduced motion
+ * preferred, and this repeats both checks so the component stays safe if it
+ * is ever mounted from somewhere else. It renders nothing at all when either
+ * check fails — this is a purely decorative continuous animation loop
+ * (scan-line + bloom + parallax grid), so per CLAUDE.md it must not run
+ * under prefers-reduced-motion. The ground behind it in Hero.tsx is always
+ * the real fallback, so skipping it entirely is safe.
  */
 export function HeroFuturistic({
   textureSrc = DEFAULT_TEXTURE,
   depthSrc = DEFAULT_DEPTH,
 }: Partial<HeroFuturisticProps>) {
-  const [supported, setSupported] = useState(false);
+  const supported = useSyncExternalStore(subscribeNever, hasWebGpu, noWebGpu);
   const reduceMotion = useReducedMotion();
-
-  useEffect(() => {
-    if (typeof navigator !== "undefined" && "gpu" in navigator) {
-      setSupported(true);
-    }
-  }, []);
 
   if (!supported || reduceMotion) return null;
 

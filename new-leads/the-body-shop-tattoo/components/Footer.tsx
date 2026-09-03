@@ -5,7 +5,9 @@ import { hasRealPhone, telHref } from "@/lib/phone";
 
 export default function Footer() {
   return (
-    <footer className="section border-t border-border py-12">
+    // Extra bottom padding on mobile only — matches `main`'s pb-24 in layout.tsx —
+    // so the fixed MobileCtaBar doesn't cover the copyright line at the page end.
+    <footer className="section border-t border-border pt-12 pb-32 md:pb-12">
       <div className="grid gap-10 md:grid-cols-3">
         <div className="flex flex-col gap-3">
           <span className="voice-label text-label text-cream">{businessModel.name}</span>
@@ -49,7 +51,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Instagram"
-                className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-border text-cream/70 hover:border-cream hover:text-cream"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-border text-cream/70 hover:border-cream hover:text-cream"
               >
                 <InstagramIcon className="h-4 w-4" />
               </a>
@@ -60,7 +62,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Facebook"
-                className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-border text-cream/70 hover:border-cream hover:text-cream"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-border text-cream/70 hover:border-cream hover:text-cream"
               >
                 <FacebookIcon className="h-4 w-4" />
               </a>
