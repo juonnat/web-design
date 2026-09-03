@@ -4,9 +4,31 @@ import { useState } from "react";
 
 /**
  * Visual demonstration of the Full Production tier's AI assistant, not a
- * working chatbot — this is a fictional showcase build, so the "reply" is
- * a single scripted line, not a live integration.
+ * working chatbot — this is a fictional showcase build, so the whole
+ * conversation is scripted, not a live integration. The point is to show
+ * a prospect what "trained on your actual FAQs" looks like in practice —
+ * concrete pricing ranges, service-area specifics, real turnaround times —
+ * rather than a generic "ask me anything" greeting with nothing behind it.
+ * All figures below are illustrative example content for the demo, not
+ * real ClearView pricing (there is no real ClearView).
  */
+const SCRIPT: { from: "assistant" | "user"; text: string }[] = [
+  {
+    from: "assistant",
+    text: "Hi! I'm the ClearView assistant, trained on the shop's real pricing and scheduling. Ask me anything.",
+  },
+  { from: "user", text: "How much for a driveway?" },
+  {
+    from: "assistant",
+    text: "Most single driveways run $150–$300 depending on size and staining — we always confirm the exact price on-site, never a blind quote over the phone.",
+  },
+  { from: "user", text: "Do you come out to Whitehall?" },
+  {
+    from: "assistant",
+    text: "Yes — Whitehall's in our regular service area, usually same-week scheduling.",
+  },
+];
+
 export default function AIChatWidget() {
   const [open, setOpen] = useState(false);
 
@@ -25,13 +47,17 @@ export default function AIChatWidget() {
               &times;
             </button>
           </div>
-          <div className="flex flex-col gap-3 p-5">
-            <div className="w-fit max-w-[85%] rounded-lg bg-spray-tint px-4 py-3">
-              <p className="voice-body text-[14px] leading-relaxed text-navy">
-                Hi! I&apos;m the ClearView assistant — ask me about pricing, service area, or
-                scheduling and I&apos;ll point you in the right direction.
-              </p>
-            </div>
+          <div className="flex max-h-[50vh] flex-col gap-3 overflow-y-auto p-5">
+            {SCRIPT.map((message, i) => (
+              <div
+                key={i}
+                className={`w-fit max-w-[85%] rounded-lg px-4 py-3 ${
+                  message.from === "user" ? "self-end bg-navy text-white" : "bg-spray-tint text-navy"
+                }`}
+              >
+                <p className="voice-body text-[14px] leading-relaxed">{message.text}</p>
+              </div>
+            ))}
           </div>
           <div className="border-t border-concrete p-3">
             <input

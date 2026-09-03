@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Reveal from "@/components/Reveal";
+import { MagneticButton } from "@/components/MagneticButton";
 
 export default function ContactForm() {
   const [submitted, setSubmitted] = useState(false);
@@ -67,12 +68,14 @@ export default function ContactForm() {
                   className="rounded-md border border-concrete bg-white px-4 py-3 text-[15px] text-navy outline-none focus:border-spray"
                 />
               </label>
-              <button
-                type="submit"
-                className="voice-label mt-2 inline-flex min-h-11 w-fit items-center justify-center rounded-full bg-spray px-8 py-4 text-[12px] text-navy transition-transform duration-300 ease-[var(--ease-mass)] active:scale-[0.98]"
-              >
-                Request a quote
-              </button>
+              <MagneticButton className="w-fit">
+                <button
+                  type="submit"
+                  className="voice-label mt-2 inline-flex min-h-11 w-fit items-center justify-center rounded-full bg-spray px-8 py-4 text-[12px] text-navy transition-transform duration-300 ease-[var(--ease-mass)] active:scale-[0.98]"
+                >
+                  Request a quote
+                </button>
+              </MagneticButton>
             </form>
           )}
         </Reveal>

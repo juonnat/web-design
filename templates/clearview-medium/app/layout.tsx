@@ -3,6 +3,7 @@ import { Barlow } from "next/font/google";
 import "./globals.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
+import { SmoothScroll } from "@/components/SmoothScroll";
 
 const barlow = Barlow({
   variable: "--font-barlow",
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${barlow.variable}`}>
       <body className="min-h-full bg-white text-navy antialiased">
+        <SmoothScroll />
         <Nav />
         <main>{children}</main>
         <Footer />

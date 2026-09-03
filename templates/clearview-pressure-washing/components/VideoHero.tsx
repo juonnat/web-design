@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useReducedMotion } from "@/lib/useReducedMotion";
+import { MagneticButton } from "@/components/MagneticButton";
 
 /**
  * Full Production's signature moment: a real locked-off timelapse of a
@@ -47,12 +48,14 @@ export default function VideoHero() {
             when we say we will.
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-4">
-            <a
-              href="tel:+16105550142"
-              className="voice-label inline-flex min-h-11 items-center justify-center rounded-full bg-spray px-7 py-4 text-[12px] text-navy transition-transform duration-300 ease-[var(--ease-mass)] active:scale-[0.98]"
-            >
-              Call (610) 555-0142
-            </a>
+            <MagneticButton>
+              <a
+                href="tel:+16105550142"
+                className="voice-label inline-flex min-h-11 items-center justify-center rounded-full bg-spray px-7 py-4 text-[12px] text-navy transition-transform duration-300 ease-[var(--ease-mass)] active:scale-[0.98]"
+              >
+                Call (610) 555-0142
+              </a>
+            </MagneticButton>
             <a
               href="#contact"
               className="voice-label text-[12px] text-white/80 underline decoration-white/30 underline-offset-4 hover:text-white"
