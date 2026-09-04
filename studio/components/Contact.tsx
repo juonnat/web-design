@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import RevealSection from "@/components/RevealSection";
+import MagneticButton from "@/components/MagneticButton";
+import ScrambleText from "@/components/ScrambleText";
 import { SITE } from "@/lib/site-config";
 
 type Status = "idle" | "sending" | "sent" | "error";
@@ -38,7 +41,9 @@ export default function Contact() {
     <section id="contact" className="section border-t border-ash py-28 md:py-40 scroll-mt-16">
       <div className="grid gap-12 md:grid-cols-[1fr_1.2fr] md:gap-16">
         <RevealSection>
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-glow">Contact</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-glow">
+            <ScrambleText text="Contact" />
+          </p>
           <h2 className="mt-4 max-w-sm font-display text-[clamp(1.8rem,4vw,2.6rem)] leading-[1.02] text-paper text-balance">
             Tell me about your business.
           </h2>
@@ -80,15 +85,43 @@ export default function Contact() {
               />
             </div>
 
-            <button
-              type="submit"
-              disabled={status === "sending"}
-              className="mt-1 w-fit rounded-md border border-ash bg-room px-6 py-2.5 font-mono text-[12px] uppercase tracking-[0.1em] text-fog transition-[color,border-color,box-shadow,transform] duration-500 ease-out hover:border-glow hover:text-paper hover:shadow-[0_0_32px_-4px_var(--color-glow-bloom)] disabled:opacity-50"
-            >
-              {status === "sending" ? "Sending…" : "Send"}
-            </button>
+            <MagneticButton className="mt-1 w-fit">
+              <button
+                type="submit"
+                disabled={status === "sending" || status === "sent"}
+                className={`flex w-fit items-center gap-2 rounded-md border px-6 py-2.5 font-mono text-[12px] uppercase tracking-[0.1em] transition-[color,border-color,box-shadow,transform] duration-500 ease-out disabled:cursor-default ${
+                  status === "sent"
+                    ? "border-glow text-glow shadow-[0_0_32px_-4px_var(--color-glow-bloom)]"
+                    : "border-ash bg-room text-fog hover:border-glow hover:text-paper hover:shadow-[0_0_32px_-4px_var(--color-glow-bloom)] disabled:opacity-50"
+                }`}
+              >
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={status}
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.2, ease: "easeOut" }}
+                    className="inline-flex items-center gap-2"
+                  >
+                    {status === "sent" && (
+                      <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden>
+                        <path
+                          d="M3 8.5L6.2 11.5L13 4.5"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    )}
+                    {status === "sending" ? "Sending…" : status === "sent" ? "Sent" : "Send"}
+                  </motion.span>
+                </AnimatePresence>
+              </button>
+            </MagneticButton>
 
-            {status === "sent" && <p className="text-[14px] text-glow">Sent — I&apos;ll get back to you within a day.</p>}
+            {status === "sent" && <p className="text-[14px] text-glow">I&apos;ll get back to you within a day.</p>}
             {status === "error" && <p className="text-[14px] text-red-400">{errorMessage} Try calling or emailing directly instead.</p>}
           </form>
         </RevealSection>

@@ -21,6 +21,28 @@ import { motion, useReducedMotion } from "framer-motion";
  * jumps the browser's native scroll before this observer mounts; the
  * on-mount geometry check below catches that case without depending on
  * whileInView's own first-callback timing.
+ *
+ * `ready` starts false on every render, server or client, before any
+ * effect has run — nothing about the first paint reads `reduceMotion` (or
+ * any other browser API), so it can never disagree with the server. That
+ * used to branch between a plain <div> and a <motion.div> based on
+ * useReducedMotion()'s value read directly during render, which is *not*
+ * SSR-safe — that hook can already know the real client-side preference
+ * on the client's first render pass, while the server always has to guess
+ * "no preference" (no window to check), so a reduced-motion visitor's
+ * first client render disagreed with the server-rendered HTML and React
+ * threw a hydration error before this component's own effect ever ran.
+ *
+ * The `wasReadyRef` dance below exists for one narrow reason: the instant
+ * `ready` flips true (synchronously, in the mount effect), the target
+ * value may jump from "visible" to "hidden" for below-the-fold content —
+ * a real prop change on an already-mounted element, which Framer Motion
+ * animates by default. Left alone that reads as a flash of content
+ * fading OUT before the real scroll-triggered reveal fades it back in.
+ * Comparing against the previous render's `ready` value (captured in a
+ * layout effect, so it reflects "before this render" rather than
+ * "current") lets exactly that one transition go instant while every
+ * later one — including the genuine reveal — animates normally.
  */
 export default function RevealSection({
   children,
@@ -33,19 +55,38 @@ export default function RevealSection({
 }) {
   const reduceMotion = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
   const [visible, setVisible] = useState(false);
+  const wasReadyRef = useRef(false);
 
   useEffect(() => {
-    if (reduceMotion) return;
-    const el = ref.current;
-    if (!el) return;
+    wasReadyRef.current = ready;
+  }, [ready]);
 
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight && rect.bottom > 0) {
+  useEffect(() => {
+    if (reduceMotion) {
+      setReady(true);
       setVisible(true);
       return;
     }
 
+    const el = ref.current;
+    if (!el) {
+      setReady(true);
+      return;
+    }
+
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight && rect.bottom > 0) {
+      // Already in view on load: settle to "hidden" first, then flip
+      // visible next frame so the fade-in still plays rather than the
+      // content snapping straight to its resting state.
+      setReady(true);
+      const raf = requestAnimationFrame(() => setVisible(true));
+      return () => cancelAnimationFrame(raf);
+    }
+
+    setReady(true);
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) {
@@ -59,20 +100,16 @@ export default function RevealSection({
     return () => observer.disconnect();
   }, [reduceMotion]);
 
-  if (reduceMotion) {
-    return (
-      <div ref={ref} className={className}>
-        {children}
-      </div>
-    );
-  }
+  const target = !ready || visible ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 };
+  const isFirstReadyFrame = ready && !wasReadyRef.current;
 
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 24 }}
-      animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
-      transition={{ duration: 0.8, delay, ease: [0.16, 1, 0.3, 1] }}
+      animate={target}
+      transition={
+        isFirstReadyFrame ? { duration: 0 } : { duration: 0.8, delay, ease: [0.16, 1, 0.3, 1] }
+      }
       className={className}
     >
       {children}

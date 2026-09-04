@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "project": {
+    "name": "studio",
+    "productType": null,
+    "stack": [
+      "nextjs",
+      "react",
+      "tailwind-v4"
+    ]
+  },
+  "sources": {
+    "tokens": [
+      "app/globals.css"
+    ],
+    "components": [],
+    "assets": [],
+    "instructions": [
+      "AGENTS.md",
+      "CLAUDE.md"
+    ]
+  },
+  "design": {
+    "colorMode": "dark",
+    "colors": {
+      "--color-void": {
+        "value": "var(--color-void)",
+        "source": "app/globals.css"
+      },
+      "--color-room": {
+        "value": "var(--color-room)",
+        "source": "app/globals.css"
+      },
+      "--color-room-2": {
+        "value": "var(--color-room-2)",
+        "source": "app/globals.css"
+      },
+      "--color-ash": {
+        "value": "var(--color-ash)",
+        "source": "app/globals.css"
+      },
+      "--color-fog": {
+        "value": "var(--color-fog)",
+        "source": "app/globals.css"
+      },
+      "--color-paper": {
+        "value": "var(--color-paper)",
+        "source": "app/globals.css"
+      },
+      "--color-glow": {
+        "value": "var(--color-glow)",
+        "source": "app/globals.css"
+      },
+      "--color-glow-dim": {
+        "value": "rgba(255, 180, 84, 0.15)",
+        "source": "app/globals.css"
+      },
+      "--color-glow-bloom": {
+        "value": "rgba(255, 180, 84, 0.35)",
+        "source": "app/globals.css"
+      }
+    },
+    "typography": {
+      "--font-display": {
+        "value": "var(--font-fraunces)",
+        "source": "app/globals.css"
+      },
+      "--font-body": {
+        "value": "var(--font-hanken)",
+        "source": "app/globals.css"
+      },
+      "--font-mono": {
+        "value": "var(--font-big-shoulders)",
+        "source": "app/globals.css"
+      }
+    },
+    "spacing": {},
+    "radius": {},
+    "shadows": {},
+    "motion": {
+      "--ease-mass": {
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "source": "app/globals.css"
+      },
+      "--ease-overshoot": {
+        "value": "cubic-bezier(0.2, 1.12, 0.32, 1)",
+        "source": "app/globals.css"
+      },
+      "--ease-wipe": {
+        "value": "cubic-bezier(0.76, 0, 0.24, 1)",
+        "source": "app/globals.css"
+      },
+      "--ease-out-cubic": {
+        "value": "cubic-bezier(0.33, 1, 0.68, 1)",
+        "source": "app/globals.css"
+      }
+    },
+    "density": "unknown"
+  },
+  "components": {
+    "installed": [],
+    "preferredPrimitives": ["framer-motion"],
+    "patterns": [
+      "components/PriceCounter.tsx — count-up-on-scroll-into-view number, imperative textContent updates via a ref, never branches JSX text on client-only state (hydration-safe)",
+      "components/MagneticButton.tsx — cursor-following drift on hover, two-element split (static outer measures, inner motion.div moves) to avoid compounding-offset overshoot"
+    ]
+  },
+  "constraints": {
+    "must": [
+      "Respect prefers-reduced-motion via framer-motion's useReducedMotion on every new interactive/animated component",
+      "Never render text/markup in JSX that differs based on client-only state (reduced-motion preference, etc.) on first render — causes React hydration error #418; set it imperatively in an effect instead"
+    ],
+    "avoid": [
+      "Raw shadcn-default 21st installs — this project has no shadcn theme tokens (bg-background, border-border) and doesn't use radix-ui/lucide-react; adapt 21st inspiration by hand against this project's own tokens instead",
+      "Gradient-on-dark, glassmorphism, generic glow-everywhere — the --color-glow accent stays rare/intentional"
+    ]
+  },
+  "decisions": [
+    {
+      "date": "2026-09-04",
+      "choice": "Polished Pricing (count-up price reveal on scroll) and Contact (magnetic submit button + animated Sent state) as the two highest-leverage 'flashy but tasteful' spots, leaving the hero frame sequence untouched as the page's one signature moment.",
+      "rejected": "A raw 21st shadcn number-ticker install (@number-flow/react dependency) and an odometer-style per-digit-slide counter (react-use-measure dependency, ~150+ lines) — both added external deps for a project that has none beyond framer-motion; rebuilt a simpler count-up by hand instead."
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "design.colorMode:light",
+      "source": "app/globals.css"
+    },
+    {
+      "fact": "design.tokens",
+      "source": "app/globals.css"
+    },
+    {
+      "fact": "project.instructions",
+      "source": "AGENTS.md"
+    },
+    {
+      "fact": "project.instructions",
+      "source": "CLAUDE.md"
+    },
+    {
+      "fact": "project.stack:nextjs",
+      "source": "package.json"
+    },
+    {
+      "fact": "project.stack:react",
+      "source": "package.json"
+    },
+    {
+      "fact": "project.stack:tailwind-v4",
+      "source": "package.json"
+    }
+  ],
+  "generatedAt": "2026-09-04T17:53:31.330Z"
+}

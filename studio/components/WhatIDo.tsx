@@ -1,5 +1,6 @@
 import CursorGlow from "@/components/CursorGlow";
 import RevealSection from "@/components/RevealSection";
+import ScrambleText from "@/components/ScrambleText";
 
 export default function WhatIDo() {
   return (
@@ -11,7 +12,9 @@ export default function WhatIDo() {
     <CursorGlow className="section py-20 md:py-28">
       <div className="grid gap-10 md:grid-cols-[1fr_1.4fr] md:gap-16">
         <RevealSection>
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-glow">What I do</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-glow">
+            <ScrambleText text="What I do" />
+          </p>
           <h2 className="mt-4 max-w-sm font-display text-[clamp(1.8rem,4vw,2.6rem)] leading-[1.02] text-paper text-balance">
             I build the site, then I stick around and run it.
           </h2>

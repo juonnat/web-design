@@ -1,11 +1,14 @@
 import RevealSection from "@/components/RevealSection";
 import PricingCard from "@/components/PricingCard";
+import PriceCounter from "@/components/PriceCounter";
+import ScrambleText from "@/components/ScrambleText";
 import { SITE } from "@/lib/site-config";
 
 const TIERS = [
   {
     name: "Quick Shot",
-    price: "$250",
+    priceFrom: 250,
+    depositAmount: 125,
     monthly: "then $50/month",
     description: "A clean, fast single-page site. Live in days, not weeks.",
     features: [
@@ -19,7 +22,8 @@ const TIERS = [
   },
   {
     name: "Medium",
-    price: "$450",
+    priceFrom: 450,
+    depositAmount: 225,
     monthly: "then $50/month",
     description: "A full multi-page site with the branding to match.",
     features: [
@@ -35,7 +39,9 @@ const TIERS = [
   },
   {
     name: "Full Production",
-    price: "$750–$1,000",
+    priceFrom: 750,
+    priceTo: 1000,
+    depositAmount: 375,
     monthly: "then $100/month",
     description: "Everything, plus the media and tooling most shops never get.",
     features: [
@@ -54,7 +60,9 @@ export default function Pricing() {
   return (
     <section id="pricing" className="section border-t border-ash py-24 md:py-32 scroll-mt-16">
       <RevealSection>
-        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-glow">Pricing</p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-glow">
+          <ScrambleText text="Pricing" />
+        </p>
         <h2 className="mt-4 max-w-lg font-display text-[clamp(1.8rem,4vw,2.6rem)] leading-[1.02] text-paper text-balance">
           Pick the one that fits.
         </h2>
@@ -89,7 +97,15 @@ export default function Pricing() {
                 </p>
 
                 <div className="mt-4">
-                  <p className="font-display text-[clamp(1.6rem,3vw,2rem)] leading-none text-paper">{tier.price}</p>
+                  <p className="font-display text-[clamp(1.6rem,3vw,2rem)] leading-none text-paper">
+                    <PriceCounter to={tier.priceFrom} />
+                    {tier.priceTo !== undefined && (
+                      <>
+                        {"–"}
+                        <PriceCounter to={tier.priceTo} />
+                      </>
+                    )}
+                  </p>
                   <p className="mt-2 text-[13px] text-fog">{tier.monthly}</p>
                   <p className="mt-1 text-[12px] text-fog">50% deposit to start</p>
                 </div>
@@ -108,12 +124,20 @@ export default function Pricing() {
                 </ul>
               </div>
 
-              <a
-                href={SITE.phoneHref}
-                className="relative mt-6 w-fit rounded-md border border-ash bg-room px-5 py-2.5 font-mono text-[12px] uppercase tracking-[0.1em] text-fog transition-[color,border-color,box-shadow] duration-500 ease-out hover:border-glow hover:text-paper hover:shadow-[0_0_32px_-4px_var(--color-glow-bloom)]"
-              >
-                Call to start
-              </a>
+              <div className="relative mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+                <a
+                  href={`/pay?amount=${tier.depositAmount}&description=${encodeURIComponent(`${tier.name} — 50% deposit`)}`}
+                  className="w-fit rounded-md border border-ash bg-room px-5 py-2.5 font-mono text-[12px] uppercase tracking-[0.1em] text-fog transition-[color,border-color,box-shadow] duration-500 ease-out hover:border-glow hover:text-paper hover:shadow-[0_0_32px_-4px_var(--color-glow-bloom)]"
+                >
+                  Pay ${tier.depositAmount} deposit
+                </a>
+                <a
+                  href={SITE.phoneHref}
+                  className="font-mono text-[12px] uppercase tracking-[0.1em] text-fog underline decoration-glow underline-offset-4 transition-colors duration-300 hover:text-paper"
+                >
+                  or call
+                </a>
+              </div>
             </PricingCard>
           );
         })}

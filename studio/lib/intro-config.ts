@@ -15,7 +15,7 @@ export type IntroLine = {
 export const INTRO_LABEL = "Lehigh Valley, PA";
 
 export const INTRO_LINES: IntroLine[] = [
-  { text: "Julian Hamoui" },
+  { text: "Ju Ju" },
   { text: "Websites for businesses" },
   { text: "that don't have one ", accent: "yet." },
 ];

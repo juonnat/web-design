@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { INTRO_EXIT_AT, INTRO_LABEL, INTRO_LINES, INTRO_TIMING, INTRO_TOTAL } from "@/lib/intro-config";
 import { markIntroComplete } from "@/lib/intro-state";
+import { subscribeHeroRoughProgress } from "@/lib/hero-load-state";
 
 // Keys that would otherwise scroll the page behind the overlay.
 const SCROLL_KEYS = new Set([
@@ -16,10 +17,6 @@ const SCROLL_KEYS = new Set([
   "ArrowLeft",
   "ArrowRight",
 ]);
-
-function easeOutCubic(t: number) {
-  return 1 - Math.pow(1 - t, 3);
-}
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
@@ -45,6 +42,7 @@ function subscribeToMotionPreference(onChange: () => void) {
 export default function Intro() {
   const [finishedState, setFinished] = useState(false);
   const counterRef = useRef<HTMLSpanElement>(null);
+  const fillRef = useRef<HTMLSpanElement>(null);
 
   // Read during render rather than in an effect, so a reduced-motion
   // visitor never gets a mounted overlay at all. The server snapshot is
@@ -110,15 +108,36 @@ export default function Intro() {
     // Keeps focus out of the page underneath while it is covered.
     siteRoot?.setAttribute("inert", "");
 
-    // The counter shares easeOutCubic with the rule's CSS keyframe, so the
-    // number and the bar track each other exactly.
-    const t0 = performance.now();
-    function tick(now: number) {
-      const p = (now - t0 - INTRO_TIMING.progressDelay) / INTRO_TIMING.progressDuration;
-      const clamped = Math.min(1, Math.max(0, p));
-      const node = counterRef.current;
-      if (node) node.textContent = String(Math.round(easeOutCubic(clamped) * 100));
-      if (clamped < 1) raf = requestAnimationFrame(tick);
+    // The counter and bar now track real hero-frame loading progress
+    // (see lib/hero-load-state.ts) instead of a fixed timer — a "loading
+    // screen" that counts up on a clock regardless of whether anything
+    // actually loaded isn't one. `target` is the real fraction reported by
+    // HeroFrameSequence; `shown` eases toward it each frame so the readout
+    // still feels like a continuous count rather than jumping in the
+    // handful of discrete steps progress actually arrives in, while never
+    // displaying more progress than has genuinely happened.
+    let target = 0;
+    const unsubscribeProgress = subscribeHeroRoughProgress((f) => {
+      target = f;
+    });
+
+    // From here on JS owns the fill's transform every frame — hand off
+    // from the CSS keyframe that filled it during the pre-hydration
+    // window, so the two don't fight over the same property.
+    if (fillRef.current) fillRef.current.style.animation = "none";
+
+    let shown = 0;
+    function tick() {
+      shown += (target - shown) * 0.15;
+      if (target >= 1 && 1 - shown < 0.003) shown = 1;
+      const pct = Math.round(shown * 100);
+
+      const counterNode = counterRef.current;
+      if (counterNode) counterNode.textContent = String(pct);
+      const fillNode = fillRef.current;
+      if (fillNode) fillNode.style.transform = `scaleX(${shown})`;
+
+      if (shown < 1 || target < 1) raf = requestAnimationFrame(tick);
     }
     raf = requestAnimationFrame(tick);
 
@@ -126,6 +145,7 @@ export default function Intro() {
       window.clearTimeout(failsafe);
       window.clearTimeout(normal);
       cancelAnimationFrame(raf);
+      unsubscribeProgress();
       unlock();
     };
   }, [prefersReducedMotion]);
@@ -178,7 +198,7 @@ export default function Intro() {
 
         <div className="intro__meta" aria-hidden>
           <span className="intro__rule">
-            <span className="intro__rule-fill" />
+            <span ref={fillRef} className="intro__rule-fill" />
           </span>
           <span className="intro__count">
             <span ref={counterRef}>0</span>

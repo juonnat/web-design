@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { HERO_FRAMES, frameSrc } from "@/lib/hero-frames-config";
+import { reportHeroRoughProgress } from "@/lib/hero-load-state";
 
 function clamp(v: number, lo: number, hi: number) {
   return Math.min(hi, Math.max(lo, v));
@@ -18,6 +19,19 @@ function easeOutCubic(t: number) {
 function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
   const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex.trim());
   return m ? { r: parseInt(m[1], 16), g: parseInt(m[2], 16), b: parseInt(m[3], 16) } : null;
+}
+
+// The source frames are 1280x720 — on any viewport wider than that (most
+// desktops), cover-fit is already upscaling past native resolution at
+// device-pixel-ratio 1, so a DPR-2/3 backing store buys zero extra real
+// detail while quadrupling/9x-ing the pixels drawImage has to resample
+// every scroll-driven redraw. That resample is what was actually eating
+// the main thread on a real retina display — measured at 1.8-2.3s of
+// blocked time across one hero-length scroll before this cap existed.
+const MAX_CANVAS_DPR = 1;
+
+function getCanvasDpr() {
+  return Math.min(window.devicePixelRatio || 1, MAX_CANVAS_DPR);
 }
 
 // Progress fractions (0-1, same value that drives the frame index) that
@@ -101,7 +115,7 @@ export default function HeroFrameSequence() {
       if (!img) img = nearestLoaded(index);
       if (!img || !img.complete || !img.naturalWidth) return;
 
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = getCanvasDpr();
       const cw = canvas.width / dpr;
       const ch = canvas.height / dpr;
       ctx.clearRect(0, 0, cw, ch);
@@ -168,12 +182,40 @@ export default function HeroFrameSequence() {
     let cancelled = false;
     imagesRef.current = new Array(HERO_FRAMES.count).fill(null);
 
+    // Yields to the browser's own scheduler between background batches.
+    // Without this, a fast connection resolves a whole batch of
+    // fetch-plus-decode work in a tight burst — and since that keeps
+    // running in the background for the ~175 frames outside the rough
+    // set, those bursts land squarely on top of whatever the user is
+    // doing (scrolling included) instead of waiting for a gap in it.
+    function idle(): Promise<void> {
+      return new Promise((resolve) => {
+        const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number })
+          .requestIdleCallback;
+        if (ric) ric(() => resolve(), { timeout: 200 });
+        else setTimeout(resolve, 32);
+      });
+    }
+
+    // Decoding, not just fetching, before a frame counts as "loaded" — an
+    // <img> that has only fired `onload` is not guaranteed decoded, and
+    // canvas's first drawImage() call on it forces that decode
+    // synchronously on the main thread. Off the DOM, decode() is the only
+    // way to move that cost into the background load phase instead of
+    // paying it mid-scroll, which is what actually reads as stutter.
     function loadOne(i: number): Promise<void> {
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
-          imagesRef.current[i] = img;
-          resolve();
+          const settle = () => {
+            imagesRef.current[i] = img;
+            resolve();
+          };
+          if (typeof img.decode === "function") {
+            img.decode().then(settle).catch(settle);
+          } else {
+            settle();
+          }
         };
         img.onerror = () => {
           console.error("Hero frame failed to load:", frameSrc(i));
@@ -185,22 +227,42 @@ export default function HeroFrameSequence() {
 
     async function run() {
       if (reducedMotion) {
+        reportHeroRoughProgress(0, 1);
         await loadOne(HERO_FRAMES.staticFrameIndex);
         if (cancelled) return;
         dirtyRef.current = true;
+        reportHeroRoughProgress(1, 1);
         return;
       }
 
-      await loadOne(0);
-      if (cancelled) return;
-      dirtyRef.current = true;
-
+      // The rough set (frame 0, every Nth frame, and the last frame) is
+      // the threshold the intro's loading screen actually waits on — full
+      // resolution keeps streaming in behind it either way, but this is
+      // the point scrubbing stops being visibly sparse.
       const stride = HERO_FRAMES.roughLoadStride;
       const roughSet = new Set<number>([0]);
       for (let i = 0; i < HERO_FRAMES.count; i += stride) roughSet.add(i);
       roughSet.add(HERO_FRAMES.count - 1);
+      const roughTarget = roughSet.size;
+      let roughLoaded = 0;
+      reportHeroRoughProgress(0, roughTarget);
 
-      await Promise.all([...roughSet].filter((i) => i !== 0).map(loadOne));
+      await loadOne(0);
+      if (cancelled) return;
+      dirtyRef.current = true;
+      roughLoaded += 1;
+      reportHeroRoughProgress(roughLoaded, roughTarget);
+
+      await Promise.all(
+        [...roughSet]
+          .filter((i) => i !== 0)
+          .map(async (i) => {
+            await loadOne(i);
+            if (cancelled) return;
+            roughLoaded += 1;
+            reportHeroRoughProgress(roughLoaded, roughTarget);
+          })
+      );
       if (cancelled) return;
       dirtyRef.current = true;
 
@@ -208,11 +270,12 @@ export default function HeroFrameSequence() {
       for (let i = 0; i < HERO_FRAMES.count; i++) {
         if (!roughSet.has(i)) remaining.push(i);
       }
-      const BATCH = 12;
+      const BATCH = 6;
       for (let b = 0; b < remaining.length; b += BATCH) {
         if (cancelled) return;
         await Promise.all(remaining.slice(b, b + BATCH).map(loadOne));
         dirtyRef.current = true;
+        await idle();
       }
     }
 
@@ -264,7 +327,7 @@ export default function HeroFrameSequence() {
       const canvas = canvasRef.current;
       const wrap = canvas?.parentElement;
       if (!canvas || !wrap) return;
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = getCanvasDpr();
       const rect = wrap.getBoundingClientRect();
       canvas.width = Math.round(rect.width * dpr);
       canvas.height = Math.round(rect.height * dpr);
@@ -339,7 +402,7 @@ export default function HeroFrameSequence() {
             ref={headlineRef}
             className="mt-3 max-w-2xl origin-bottom-left font-display text-[clamp(2.4rem,7vw,4.6rem)] font-normal leading-[0.98] text-paper text-balance"
           >
-            Julian Hamoui — websites for businesses that don&apos;t have one{" "}
+            Ju Ju — websites for businesses that don&apos;t have one{" "}
             <em ref={yetRef} className="italic text-glow">
               yet
             </em>

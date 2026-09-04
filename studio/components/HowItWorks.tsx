@@ -1,5 +1,7 @@
 import CursorGlow from "@/components/CursorGlow";
 import RevealSection from "@/components/RevealSection";
+import DrawLine from "@/components/DrawLine";
+import ScrambleText from "@/components/ScrambleText";
 
 const steps = [
   {
@@ -23,7 +25,9 @@ export default function HowItWorks() {
   return (
     <CursorGlow id="process" className="section border-t border-ash py-16 md:py-24 scroll-mt-16">
       <RevealSection>
-        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-glow">How it works</p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-glow">
+          <ScrambleText text="How it works" />
+        </p>
         <h2 className="mt-4 max-w-lg font-display text-[clamp(1.8rem,4vw,2.6rem)] leading-[1.02] text-paper text-balance">
           I build it before I pitch it. Most people don&apos;t.
         </h2>
@@ -37,7 +41,7 @@ export default function HowItWorks() {
           {steps.map((step, i) => (
             <div key={step.n} className="flex flex-1 items-center">
               <span className="font-mono text-[13px] text-glow">{step.n}</span>
-              {i < steps.length - 1 && <span className="mx-4 h-px flex-1 bg-ash" aria-hidden />}
+              {i < steps.length - 1 && <DrawLine delay={i * 0.15} className="mx-4 flex-1" />}
             </div>
           ))}
         </div>

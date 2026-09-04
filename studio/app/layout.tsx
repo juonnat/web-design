@@ -5,6 +5,8 @@ import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import SmoothScroll from "@/components/SmoothScroll";
 import Intro from "@/components/Intro";
+import CookieConsent from "@/components/CookieConsent";
+import ScrollProgress from "@/components/ScrollProgress";
 
 const fraunces = Fraunces({
   variable: "--font-fraunces",
@@ -31,7 +33,7 @@ const bigShoulders = Big_Shoulders({
 });
 
 export const metadata: Metadata = {
-  title: "Julian Hamoui — Web design, Lehigh Valley PA",
+  title: "Ju Ju — Web design, Lehigh Valley PA",
   description:
     "Custom websites for local businesses, built by hand and run on a monthly retainer — hosting, updates, and Google Business Profile management included.",
 };
@@ -41,6 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${fraunces.variable} ${hankenGrotesk.variable} ${bigShoulders.variable} antialiased`}>
       <body className="min-h-screen bg-void text-paper">
         <Intro />
+        <ScrollProgress />
         {/* Wrapped so the intro can mark the whole site `inert` while it
             covers the page — the overlay blocks pointer input on its own,
             this keeps keyboard focus out too. */}
@@ -50,6 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <main>{children}</main>
           <Footer />
         </div>
+        <CookieConsent />
       </body>
     </html>
   );
