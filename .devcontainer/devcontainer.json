@@ -1,0 +1,7 @@
+{
+  "name": "web-design",
+  // The default Codespaces image, so the environment matches what this repo used before it had a config.
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
+  // Reinstall Claude Code on every rebuild; global npm installs don't survive a container rebuild.
+  "postCreateCommand": "npm install -g @anthropic-ai/claude-code"
+}
