@@ -72,6 +72,31 @@ export interface Answer {
   answer: string;
 }
 
+/** A line I can say, kept word for word. */
+export interface Script {
+  id: string;
+  label: string;
+  text: string;
+}
+
+/** One phrase of the Go-To and why it matters. */
+export interface Phrase {
+  id: string;
+  phrase: string;
+  why: string;
+}
+
+/** The Overwhelmed section. Every string is mine, kept exactly as written. */
+export interface Overwhelm {
+  /** The Go-To line. The first "[blank]" is what's getting to me, the second is the minutes. */
+  goTo: string;
+  breakdown: Phrase[];
+  /** During / Before scripts */
+  scripts: Script[];
+  /** Becomes a daily checklist item after "I fell short today". */
+  fallShortAction: string;
+}
+
 export interface Checks {
   /** Local date "YYYY-MM-DD" the ids below belong to; anything older is ignored */
   date: string;
@@ -88,6 +113,7 @@ export interface AppData {
   guide: Situation[];
   dateNotes: Situation[];
   answers: Answer[];
+  overwhelm: Overwhelm;
   checklist: Item[];
   reminders: Reminder[];
   drinks: Item[];

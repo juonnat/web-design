@@ -1,4 +1,5 @@
 import { seedAnswers } from "./answers-seed";
+import { seedOverwhelm } from "./overwhelm-seed";
 import type { AppData, DateIdea, Item, Love, Reminder, Situation } from "./types";
 
 // Seed ids are fixed strings so "reset to starting content" is deterministic,
@@ -85,6 +86,7 @@ export function seedData(): AppData {
     guide: guide(),
     dateNotes: dateNotes(),
     answers: seedAnswers(),
+    overwhelm: seedOverwhelm(),
 
     checklist: [
       ...items("cl", [

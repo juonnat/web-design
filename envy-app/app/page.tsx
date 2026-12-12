@@ -102,6 +102,17 @@ export default function Home() {
         </div>
       </section>
 
+      <Link
+        href="/overwhelmed"
+        className="press mx-4 mt-3 flex min-h-16 items-center gap-4 rounded-[22px] border border-hairline px-5"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block text-[17px] font-medium">Overwhelmed</span>
+          <span className="block text-[14px] text-fog">My Go-To and scripts, ready to copy</span>
+        </span>
+        <ChevronRight size={20} strokeWidth={1.75} className="shrink-0 text-fog" aria-hidden />
+      </Link>
+
       <Countdowns data={data} now={now} />
 
       <nav className="mt-8 grid grid-cols-2 gap-3 px-4" aria-label="Sections">

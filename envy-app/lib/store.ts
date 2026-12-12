@@ -47,6 +47,16 @@ export function normalize(raw: unknown): AppData {
       steps: Array.isArray(s.steps) ? s.steps.filter((x) => isObj(x) && typeof x.id === "string") : [],
     }));
 
+  const ov = isObj(raw.overwhelm) ? raw.overwhelm : {};
+  const ovArr = <T,>(v: unknown, fallback: T[]): T[] =>
+    Array.isArray(v) ? (v.filter((e) => isObj(e) && typeof e.id === "string") as T[]) : fallback;
+  const overwhelm: AppData["overwhelm"] = {
+    goTo: typeof ov.goTo === "string" ? ov.goTo : seed.overwhelm.goTo,
+    breakdown: ovArr(ov.breakdown, seed.overwhelm.breakdown),
+    scripts: ovArr(ov.scripts, seed.overwhelm.scripts),
+    fallShortAction: typeof ov.fallShortAction === "string" ? ov.fallShortAction : seed.overwhelm.fallShortAction,
+  };
+
   const contentVersion = typeof raw.contentVersion === "number" ? raw.contentVersion : 1;
 
   return migrate({
@@ -57,6 +67,7 @@ export function normalize(raw: unknown): AppData {
     guide: notes(pickArr("guide")),
     dateNotes: notes(pickArr("dateNotes")),
     answers: pickArr("answers"),
+    overwhelm,
     checklist: pickArr("checklist"),
     reminders: pickArr("reminders"),
     drinks: pickArr("drinks"),

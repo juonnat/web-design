@@ -1,8 +1,8 @@
 // Envy service worker: lets the home-screen app open without a connection.
 // Bump CACHE when the caching strategy changes; page content updates on its own.
-const CACHE = "envy-v3";
+const CACHE = "envy-v4";
 const SHELL = [
-  "/", "/today", "/situations", "/situations/view", "/guide", "/guide/view", "/guide/answers",
+  "/", "/today", "/situations", "/situations/view", "/guide", "/guide/view", "/guide/answers", "/overwhelmed",
   "/reminders", "/dates", "/dates/note", "/loves", "/backup",
 ];
 
