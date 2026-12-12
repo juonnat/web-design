@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+/*
+  Envy palette. The client's brand (soft pink, cheetah accents) overrides the
+  repo's dark house style; the house rules kept here are: no shadows, no blur,
+  scarce motion, and a full static fallback for prefers-reduced-motion.
+*/
+@theme {
+  --color-petal: #fff4f6;
+  --color-blush: #fadce3;
+  --color-rose: #c94f72;
+  --color-cocoa: #4a2c36;
+  --color-fawn: #d9ae8c;
+  --color-mocha: #9a6b55;
+
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-figtree), -apple-system, sans-serif;
+}
+
+html {
+  background: var(--color-petal);
+  color: var(--color-cocoa);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-height: 100svh;
+  overscroll-behavior-y: none;
+}
+
+/* iOS zooms into inputs under 16px; keep every field at 17px like native. */
+input,
+textarea,
+select {
+  font-size: 17px;
+}
+
+/* Hand-drawn cheetah rosettes: fawn spots with broken mocha rims. Used at low opacity only. */
+.cheetah {
+  position: relative;
+  isolation: isolate;
+}
+.cheetah::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--spots, 0.16);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%23D9AE8C'%3E%3Cpath d='M14 12c7-5 17-2 18 6s-6 13-13 12S6 17 14 12z'/%3E%3Cpath d='M66 8c6-3 14 0 14 7s-7 10-12 9-9-12-2-16z'/%3E%3Cpath d='M98 34c7-2 14 4 12 11s-10 9-15 6-4-15 3-17z'/%3E%3Cpath d='M40 46c8-4 18 1 17 9s-9 12-16 10-9-15-1-19z'/%3E%3Cpath d='M10 70c6-3 13 2 12 8s-8 9-13 7-5-13 1-15z'/%3E%3Cpath d='M74 72c7-4 16 0 16 8s-8 12-14 10-9-14-2-18z'/%3E%3Cpath d='M36 96c6-2 13 3 12 9s-8 8-13 6-5-13 1-15z'/%3E%3Cpath d='M100 100c5-3 12 1 11 7s-7 8-11 6-6-10 0-13z'/%3E%3C/g%3E%3Cg fill='none' stroke='%239A6B55' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M11 13c-5 5-5 13 1 18'/%3E%3Cpath d='M30 16c3 4 2 11-3 14'/%3E%3Cpath d='M63 9c-4 4-4 11 1 15'/%3E%3Cpath d='M95 36c-4 4-3 12 2 15'/%3E%3Cpath d='M110 40c2 4 0 10-4 12'/%3E%3Cpath d='M37 48c-5 5-4 14 3 17'/%3E%3Cpath d='M55 51c2 5-1 11-6 13'/%3E%3Cpath d='M8 72c-3 4-2 11 2 13'/%3E%3Cpath d='M71 74c-5 4-4 13 2 16'/%3E%3Cpath d='M89 77c2 5-1 11-5 13'/%3E%3Cpath d='M33 98c-3 4-2 10 2 12'/%3E%3Cpath d='M98 102c-3 3-2 9 2 11'/%3E%3C/g%3E%3Cg fill='%239A6B55'%3E%3Ccircle cx='50' cy='22' r='2.5'/%3E%3Ccircle cx='86' cy='56' r='2'/%3E%3Ccircle cx='24' cy='50' r='2'/%3E%3Ccircle cx='58' cy='106' r='2.5'/%3E%3Ccircle cx='112' cy='80' r='2'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 120px 120px;
+}
+
+/* Spots only in the top-right corner of a tile, fading out toward the text. */
+.cheetah-corner::before {
+  -webkit-mask-image: radial-gradient(circle 150px at 100% 0%, #000 0, transparent 100%);
+  mask-image: radial-gradient(circle 150px at 100% 0%, #000 0, transparent 100%);
+  --spots: 0.38;
+}
+
+/* Header strip: spots fade downward into the page. */
+.cheetah-strip::before {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  --spots: 0.2;
+}
+
+/* Motion moment 1 of 2: a soft press, like a native iOS cell. */
+.press {
+  transition: transform 160ms cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+.press:active {
+  transform: scale(0.97);
+}
+
+/* Motion moment 2 of 2: sheets rise from the bottom with a weighted settle. */
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+.sheet-in {
+  animation: sheet-in 380ms cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press,
+  .press:active {
+    transition: none;
+    transform: none;
+  }
+  .sheet-in {
+    animation: none;
+  }
+}
+
+.pt-safe {
+  padding-top: max(env(safe-area-inset-top), 12px);
+}
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 24px);
+}
