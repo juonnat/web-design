@@ -8,7 +8,7 @@ import type { AppData, DateIdea, Item, Love, Reminder, Situation } from "./types
 // it (v2-, v3-, ...); never renumber an existing id.
 
 /** Bump when new built-in content is added, so existing phones receive it once. */
-export const CONTENT_VERSION = 3;
+export const CONTENT_VERSION = 4;
 
 const it = (id: string, text: string): Item => ({ id, text });
 const items = (prefix: string, texts: string[]): Item[] =>
@@ -39,7 +39,7 @@ export function seedData(): AppData {
             "No calls after the alarm",
             "Plan the break before she has to",
           ]),
-          it("v2-wd-a-calls", "On her calls: respect what she asks, so nothing gets in the way of her work"),
+          it("v2-wd-a-calls", "On her calls: respect what she asks, so nothing gets in the way of my efforts to do interactive things with her"),
           it("v2-wd-a-laptops", "Now and then, something on our laptops: take turns writing, spot the difference, or just make faces and blow kisses"),
           it("v2-wd-a-lastbreak", "Last break: our set time for any concerns about plans"),
         ],
@@ -146,11 +146,11 @@ function situations(): Situation[] {
       "Decide together what happens next.",
       "End with affection she didn't have to start.",
     ]),
-    note("v2-bumped", "We bumped heads", "Her signals for getting close again.", [
-      "She says “come here”: she needs love. Go hold her.",
-      "She just looks at me: she needs me. Go to her.",
-      "She starts a talk: I follow her lead.",
-      "She says “can we speak”: I lead the talk.",
+    note("v2-bumped", "We bumped heads", "How I bring us back close.", [
+      "If I need her: I ask her to come to me. \u201cCome here.\u201d",
+      "If I need love, or her: I just look at her.",
+      "If I need a talk: I start it, and she'll follow.",
+      "Or I say \u201ccan we speak\u201d, and she'll lead.",
     ]),
     note("heated", "I'm getting heated", "Calm down before you say anything.", [
       "Stop talking, even mid-sentence.",
@@ -212,7 +212,7 @@ function guide(): Situation[] {
       "The thought behind it matters most.",
     ]),
     note("v2-g-work", "Her work hours", "On calls, not on break.", [
-      "Respect what she asks while she's on calls, so nothing interferes with her work.",
+      "Respect what she asks while she's on calls, so nothing interferes with my efforts to do interactive things with her.",
       "Every now and then, do something interactive on our laptops: take turns writing, or a spot-the-difference game.",
       "Or just make faces and blow kisses.",
     ]),
@@ -220,9 +220,9 @@ function guide(): Situation[] {
       "Looking at cars, vlogging, anything I enjoy: bring her into it.",
       "She just needs a blanket, food and snacks, and she's good.",
     ]),
-    note("v2-g-intimate", "Intimate nights", "Set the mood together.", [
+    note("v2-g-intimate", "Intimate nights", "I set the mood.", [
       "Set the room's mood and energy.",
-      "Have snacks and drinks ready.",
+      "We get snacks and drinks.",
       "Show interest in each other.",
     ]),
     note("v2-g-after", "The morning after", "Gentle. Let actions say it.", [
@@ -243,8 +243,8 @@ function guide(): Situation[] {
 function dateNotes(): Situation[] {
   return [
     note("v2-dn-horse", "The horse light date", "What she loved. Bring it to future dates.", [
-      "How close she wanted me.",
-      "Her excitement.",
+      "How close I wanted her.",
+      "How excited I was.",
       "Romantic closeness and games.",
       "How intimate it felt, just us two.",
       "Lots of vlogs.",

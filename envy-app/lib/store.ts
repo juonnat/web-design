@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
+import { applyCorrections } from "./corrections";
 import { CONTENT_VERSION, seedData } from "./seed";
 import type { AppData, Situation } from "./types";
 
@@ -107,7 +108,7 @@ function migrate(d: AppData): AppData {
       routine[kind][b] = mergeNew(routine[kind][b], seed.routine[kind][b], isNew);
     }
   }
-  return {
+  return applyCorrections({
     ...d,
     contentVersion: CONTENT_VERSION,
     routine,
@@ -118,14 +119,24 @@ function migrate(d: AppData): AppData {
     checklist: mergeNew(d.checklist, seed.checklist, isNew),
     dates: mergeNew(d.dates, seed.dates, isNew),
     loves: mergeNew(d.loves, seed.loves, isNew),
-  };
+  }, d.contentVersion);
 }
 
 function load(): AppData {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return seedData();
-    return normalize(JSON.parse(raw));
+    const parsed: unknown = JSON.parse(raw);
+    const data = normalize(parsed);
+    // Persist content upgrades right away, so the stored copy matches what's shown.
+    if (isObj(parsed) && parsed.contentVersion !== data.contentVersion) {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(data));
+      } catch {
+        /* the next successful save will persist it */
+      }
+    }
+    return data;
   } catch {
     return seedData();
   }
