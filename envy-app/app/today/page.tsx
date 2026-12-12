@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { Blank, Card, CheckRow, Divided, HeaderButton, ListEditor, PageHeader } from "@/components/ui";
+import { Blank, Card, CheckRow, Divided, HeaderButton, ListEditor, PageHeader, Segmented } from "@/components/ui";
 import { doneToday, toggleCheck, useNow } from "@/lib/hooks";
 import { useData } from "@/lib/store";
 import { BLOCK_LABEL, blockFor, dayKindFor, dayOfYear } from "@/lib/time";
@@ -38,65 +38,55 @@ export default function TodayPage() {
   return (
     <main className="pb-safe">
       <PageHeader
-        kicker={now.toLocaleDateString([], { weekday: "long" })}
+        kicker={now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })}
         title="Today"
         action={<HeaderButton onClick={() => setEditing((e) => !e)}>{editing ? "Done" : "Edit"}</HeaderButton>}
       />
 
       <div className="px-4">
-        <div className="mb-5 grid grid-cols-2 rounded-[18px] border-[1.5px] border-dashed border-mocha/40 p-1" role="tablist">
-          {(["weekday", "weekend"] as const).map((k) => (
-            <button
-              key={k}
-              type="button"
-              role="tab"
-              aria-selected={kind === k}
-              onClick={() => setKindOverride(k === autoKind ? null : k)}
-              className={`min-h-12 rounded-[14px] text-[17px] font-semibold ${
-                kind === k ? "bg-blush text-cocoa" : "text-cocoa/75"
-              }`}
-            >
-              {k === "weekday" ? "Weekday" : "Weekend"}
-              {k === autoKind && <span className="sr-only"> (today)</span>}
-            </button>
-          ))}
-        </div>
-        {kind !== autoKind && (
-          <p className="-mt-2 mb-5 px-1 text-[15px] text-cocoa/75">
-            Looking ahead. Today is a {autoKind}.
-          </p>
-        )}
+        <Segmented
+          label="Routine"
+          value={kind}
+          onChange={(k) => setKindOverride(k === autoKind ? null : k)}
+          options={[
+            { id: "weekday", label: "Weekday" },
+            { id: "weekend", label: "Weekend" },
+          ]}
+        />
+        <p className="mt-3 mb-6 px-1 text-[14px] text-fog">
+          {kind !== autoKind ? `Looking ahead. Today is a ${autoKind}.` : "Checkmarks clear at midnight."}
+        </p>
 
         <div className="space-y-3">
           {BLOCKS.map((b) => {
             const items = data.routine[kind][b];
             const count = items.filter((i) => done.has(i.id)).length;
-            const now_ = b === current && kind === autoKind;
+            const isNow = b === current && kind === autoKind;
             return (
-              <Card key={b}>
+              <Card key={b} hi={isNow}>
                 <button
                   type="button"
                   onClick={() => !editing && toggleOpen(b)}
                   aria-expanded={isOpen(b)}
-                  className="flex min-h-16 w-full items-center justify-between px-5 text-left"
+                  className="flex min-h-[68px] w-full items-center justify-between px-5 text-left"
                 >
-                  <span>
-                    <span className="font-display text-[26px] font-semibold">{BLOCK_LABEL[b]}</span>
-                    {now_ && (
-                      <span className="ml-3 align-middle text-[13px] font-semibold uppercase tracking-[0.14em] text-rose">
-                        Now
+                  <span className="flex items-baseline gap-3">
+                    <span className="font-display text-[27px] leading-none">{BLOCK_LABEL[b]}</span>
+                    {isNow && <span className="label">Now</span>}
+                  </span>
+                  <span className="flex items-center gap-3 text-fog">
+                    {!editing && items.length > 0 && (
+                      <span className="font-mono text-[14px] tabular-nums">
+                        {count}/{items.length}
                       </span>
                     )}
-                  </span>
-                  <span className="flex items-center gap-2 text-[15px] text-cocoa/75">
-                    {!editing && items.length > 0 && `${count}/${items.length}`}
                     {!editing && (
-                      <ChevronDown size={22} aria-hidden className={isOpen(b) ? "rotate-180" : ""} />
+                      <ChevronDown size={20} strokeWidth={1.75} aria-hidden className={isOpen(b) ? "rotate-180" : ""} />
                     )}
                   </span>
                 </button>
                 {isOpen(b) && (
-                  <div className="border-t border-dashed border-mocha/30">
+                  <div className="border-t border-hairline">
                     {editing ? (
                       <ListEditor
                         items={items}
@@ -109,7 +99,7 @@ export default function TodayPage() {
                         }
                       />
                     ) : items.length === 0 ? (
-                      <p className="px-5 py-4 text-[16px] text-cocoa/75">Nothing here yet. Tap Edit to add.</p>
+                      <p className="px-5 py-4 text-[15px] text-fog">Nothing here yet. Tap Edit to add.</p>
                     ) : (
                       <Divided>
                         {items.map((it) => (
@@ -129,11 +119,6 @@ export default function TodayPage() {
             );
           })}
         </div>
-        {!editing && (
-          <p className="mt-6 px-1 text-[15px] leading-relaxed text-cocoa/75">
-            Checkmarks clear at midnight.
-          </p>
-        )}
       </div>
     </main>
   );

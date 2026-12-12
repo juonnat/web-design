@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
-import { seedData } from "./seed";
-import type { AppData } from "./types";
+import { CONTENT_VERSION, seedData } from "./seed";
+import type { AppData, Situation } from "./types";
 
 const KEY = "envy:data:v1";
 
@@ -40,19 +40,78 @@ export function normalize(raw: unknown): AppData {
     ? (raw.checks as unknown as AppData["checks"])
     : seed.checks;
 
-  return {
-    version: 1,
-    routine,
-    situations: pickArr("situations").map((s) => ({
+  const notes = (list: Situation[]): Situation[] =>
+    list.map((s) => ({
       ...s,
       steps: Array.isArray(s.steps) ? s.steps.filter((x) => isObj(x) && typeof x.id === "string") : [],
-    })),
+    }));
+
+  const contentVersion = typeof raw.contentVersion === "number" ? raw.contentVersion : 1;
+
+  return migrate({
+    version: 1,
+    contentVersion,
+    routine,
+    situations: notes(pickArr("situations")),
+    guide: notes(pickArr("guide")),
+    dateNotes: notes(pickArr("dateNotes")),
     checklist: pickArr("checklist"),
     reminders: pickArr("reminders"),
     drinks: pickArr("drinks"),
     dates: pickArr("dates"),
     loves: pickArr("loves"),
     checks,
+  });
+}
+
+/**
+ * Insert built-in items this phone doesn't have yet, each placed after the
+ * seed item that precedes it, so new content lands where it belongs.
+ */
+function mergeNew<T extends { id: string }>(mine: T[], seed: T[], isNew: (id: string) => boolean): T[] {
+  const out = mine.slice();
+  const have = new Set(out.map((x) => x.id));
+  seed.forEach((item, i) => {
+    if (have.has(item.id) || !isNew(item.id)) return;
+    let at = 0;
+    for (let j = i - 1; j >= 0; j--) {
+      const k = out.findIndex((x) => x.id === seed[j].id);
+      if (k !== -1) {
+        at = k + 1;
+        break;
+      }
+    }
+    out.splice(at, 0, item);
+    have.add(item.id);
+  });
+  return out;
+}
+
+/**
+ * One-time content upgrades. Runs only when the stored contentVersion is older
+ * than the seed's, so anything the user deletes afterwards stays deleted.
+ */
+function migrate(d: AppData): AppData {
+  if (d.contentVersion >= CONTENT_VERSION) return d;
+  const seed = seedData();
+  const v2 = (id: string) => id.startsWith("v2-");
+  const routine = { ...d.routine };
+  for (const kind of ["weekday", "weekend"] as const) {
+    routine[kind] = { ...routine[kind] };
+    for (const b of ["morning", "afternoon", "evening", "night"] as const) {
+      routine[kind][b] = mergeNew(routine[kind][b], seed.routine[kind][b], v2);
+    }
+  }
+  return {
+    ...d,
+    contentVersion: CONTENT_VERSION,
+    routine,
+    situations: mergeNew(d.situations, seed.situations, v2),
+    guide: mergeNew(d.guide, seed.guide, v2),
+    dateNotes: mergeNew(d.dateNotes, seed.dateNotes, v2),
+    checklist: mergeNew(d.checklist, seed.checklist, v2),
+    dates: mergeNew(d.dates, seed.dates, v2),
+    loves: mergeNew(d.loves, seed.loves, v2),
   };
 }
 
@@ -78,6 +137,18 @@ export function save(next: AppData) {
   } catch {
     saveError = "Couldn't save on this phone. Your changes will be lost when the app closes. Export a backup now.";
   }
+  emit();
+}
+
+/** Erase everything this app stored on the phone (used by "forgot passcode"). */
+export function eraseAllData() {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    /* nothing to erase */
+  }
+  cache = null;
+  saveError = null;
   emit();
 }
 

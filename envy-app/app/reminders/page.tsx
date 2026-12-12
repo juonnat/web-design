@@ -13,6 +13,7 @@ import {
   OutlineButton,
   PageHeader,
   PrimaryButton,
+  SectionTitle,
   Sheet,
   inputClass,
 } from "@/components/ui";
@@ -77,7 +78,7 @@ export default function RemindersPage() {
         action={<HeaderButton onClick={() => setEditing((e) => !e)}>{editing ? "Done" : "Edit"}</HeaderButton>}
       />
 
-      <div className="space-y-8 px-4">
+      <div className="space-y-10 px-4">
         <section>
           <SectionTitle>Daily checklist</SectionTitle>
           <Card>
@@ -88,7 +89,7 @@ export default function RemindersPage() {
                 onChange={(checklist) => update((d) => ({ ...d, checklist }))}
               />
             ) : data.checklist.length === 0 ? (
-              <p className="px-5 py-4 text-[16px] text-cocoa/75">Nothing on the list. Tap Edit to add.</p>
+              <p className="px-5 py-4 text-[16px] text-fog">Nothing on the list. Tap Edit to add.</p>
             ) : (
               <Divided>
                 {data.checklist.map((it) => (
@@ -107,9 +108,10 @@ export default function RemindersPage() {
         <section>
           <SectionTitle>Water bottle ideas</SectionTitle>
           {drink && !editing && (
-            <p className="mb-3 px-1 font-display text-[22px] leading-snug">
-              Today: <span className="italic text-rose">{drink}</span>
-            </p>
+            <Card className="mb-3 px-5 py-4">
+              <p className="label">Today</p>
+              <p className="mt-1.5 font-display text-[24px] leading-snug italic">{drink}</p>
+            </Card>
           )}
           {editing ? (
             <Card>
@@ -121,7 +123,7 @@ export default function RemindersPage() {
               />
             </Card>
           ) : (
-            <p className="px-1 text-[16px] leading-relaxed text-cocoa/75">
+            <p className="px-1 text-[14px] leading-relaxed text-fog">
               A different one each day, from {data.drinks.length} ideas. Tap Edit to change the list.
             </p>
           )}
@@ -129,38 +131,44 @@ export default function RemindersPage() {
 
         <section>
           <SectionTitle>Calendar reminders</SectionTitle>
-          <div className="space-y-3">
-            {data.reminders.map((r) => (
-              <button
-                key={r.id}
-                type="button"
-                onClick={() => setDraft(r)}
-                className="press flex min-h-20 w-full items-center gap-3 rounded-[22px] bg-blush px-5 py-4 text-left"
-              >
-                <span className="flex-1">
-                  <span className="block text-[19px] leading-snug font-semibold">{r.title || "Untitled"}</span>
-                  <span className="mt-0.5 block text-[15px] text-cocoa/75">
-                    {describeRepeat(r)}
-                    {r.headsUpDays > 0 && ` · heads-up ${r.headsUpDays} day${r.headsUpDays === 1 ? "" : "s"} before`}
+          <Card>
+            <Divided>
+              {data.reminders.map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() => setDraft(r)}
+                  className="press flex min-h-[72px] w-full items-center gap-3 px-5 py-3.5 text-left"
+                >
+                  <span className="flex-1">
+                    <span className="block text-[17px] leading-snug font-medium">{r.title || "Untitled"}</span>
+                    <span className="mt-1 block text-[14px] text-fog">
+                      {describeRepeat(r)}
+                      {r.headsUpDays > 0 && ` · heads-up ${r.headsUpDays} day${r.headsUpDays === 1 ? "" : "s"} before`}
+                    </span>
                   </span>
-                </span>
-                <ChevronRight size={22} className="text-cocoa/75" aria-hidden />
+                  <ChevronRight size={18} strokeWidth={1.75} className="text-fog" aria-hidden />
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => setDraft(newReminder())}
+                className="press flex min-h-14 w-full items-center gap-2 px-5 text-[15px]"
+              >
+                <Plus size={18} strokeWidth={1.75} className="text-fog" /> Add a reminder
               </button>
-            ))}
-            <OutlineButton onClick={() => setDraft(newReminder())}>
-              <Plus size={22} /> Add a reminder
-            </OutlineButton>
-          </div>
+            </Divided>
+          </Card>
 
           <div className="mt-6 space-y-3">
             <PrimaryButton onClick={addToCalendar}>
-              <CalendarPlus size={24} /> Add to iPhone Calendar
+              <CalendarPlus size={20} strokeWidth={1.75} /> Add to iPhone Calendar
             </PrimaryButton>
             <OutlineButton onClick={shareFile}>
-              <Share size={20} /> Share the calendar file instead
+              <Share size={18} strokeWidth={1.75} className="text-fog" /> Share the calendar file instead
             </OutlineButton>
-            {note && <p className="px-1 text-[15px] text-cocoa/75">{note}</p>}
-            <p className="px-1 text-[15px] leading-relaxed text-cocoa/75">
+            {note && <p className="px-1 text-[14px] text-fog">{note}</p>}
+            <p className="px-1 pt-1 text-[14px] leading-relaxed text-fog">
               Your iPhone alerts you at each time. Changed a reminder? Delete the old Envy events in Calendar, then add
               them again.
             </p>
@@ -181,10 +189,6 @@ export default function RemindersPage() {
       </Sheet>
     </main>
   );
-}
-
-function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <h2 className="mb-3 px-1 font-display text-[26px] font-semibold">{children}</h2>;
 }
 
 function newReminder(): Reminder {
@@ -293,7 +297,7 @@ function ReminderForm({
         </Field>
       )}
       {r.repeat === "monthly" && (r.day ?? 1) > 28 && (
-        <p className="-mt-3 mb-5 text-[15px] text-cocoa/75">Months without that day are skipped.</p>
+        <p className="-mt-3 mb-5 text-[15px] text-fog">Months without that day are skipped.</p>
       )}
       <Field label="Time">
         <input type="time" className={inputClass} value={r.time} required onChange={(e) => set({ time: e.target.value || "09:00" })} />

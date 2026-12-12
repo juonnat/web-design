@@ -10,12 +10,17 @@ export interface Item {
 
 export type Routine = Record<DayKind, Record<Block, Item[]>>;
 
+/** A titled card with numbered steps and an optional quote. Used for Situations, Her Guide and date notes. */
 export interface Situation {
   id: string;
   title: string;
   subtitle: string;
   steps: Item[];
+  /** A line to say or remember, shown large. */
+  quote?: string;
 }
+
+export type NoteCollection = "situations" | "guide" | "dateNotes";
 
 export type Repeat = "daily" | "weekdays" | "weekly" | "monthly" | "yearly";
 
@@ -67,9 +72,14 @@ export interface Checks {
 }
 
 export interface AppData {
+  /** Backup file format. */
   version: 1;
+  /** Which built-in content has been merged in; see migrate() in store.ts. */
+  contentVersion: number;
   routine: Routine;
   situations: Situation[];
+  guide: Situation[];
+  dateNotes: Situation[];
   checklist: Item[];
   reminders: Reminder[];
   drinks: Item[];

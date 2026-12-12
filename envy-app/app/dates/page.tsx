@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Pencil, Plus, Shirt, Shuffle, Umbrella } from "lucide-react";
-import { Blank, Field, OutlineButton, PageHeader, PrimaryButton, Sheet, inputClass } from "@/components/ui";
+import { ChevronRight, Pencil, Plus, Shirt, Shuffle, Umbrella } from "lucide-react";
+import { Blank, Card, Field, OutlineButton, PageHeader, PrimaryButton, Segmented, Sheet, inputClass } from "@/components/ui";
 import { useNow } from "@/lib/hooks";
 import { useData } from "@/lib/store";
 import { blockFor, dateIdeasLine } from "@/lib/time";
@@ -12,6 +14,7 @@ import { uid } from "@/lib/uid";
 export default function DatesPage() {
   const [data, update] = useData();
   const now = useNow();
+  const router = useRouter();
   const [tier, setTier] = useState<Tier>("free");
   const [picked, setPicked] = useState<string | null>(null);
   const [draft, setDraft] = useState<DateIdea | null>(null);
@@ -20,6 +23,8 @@ export default function DatesPage() {
 
   const list = data.dates.filter((d) => d.tier === tier);
   const pick = list.find((d) => d.id === picked) ?? null;
+  const block = blockFor(now);
+  const pickLabel = block === "night" ? "Tomorrow could be" : block === "evening" ? "Tonight could be" : "How about";
 
   const surprise = () => {
     if (list.length === 0) return;
@@ -44,40 +49,64 @@ export default function DatesPage() {
     setDraft(null);
   };
 
+  const addNote = () => {
+    const id = uid();
+    update((d) => ({ ...d, dateNotes: [...d.dateNotes, { id, title: "", subtitle: "", steps: [] }] }));
+    router.push(`/dates/note?id=${encodeURIComponent(id)}&edit=1`);
+  };
+
   return (
     <main className="pb-safe">
       <PageHeader kicker={dateIdeasLine(now)} title="Date Ideas" />
 
       <div className="px-4">
-        <div className="mb-5 grid grid-cols-3 rounded-[18px] border-[1.5px] border-dashed border-mocha/40 p-1" role="tablist">
-          {TIERS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              aria-selected={tier === t.id}
-              onClick={() => {
-                setTier(t.id);
-                setPicked(null);
-              }}
-              className={`min-h-12 rounded-[14px] text-[16px] font-semibold ${
-                tier === t.id ? "bg-blush text-cocoa" : "text-cocoa/75"
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
+        <section aria-label="What she loved">
+          <p className="label mb-3 px-1">What she loved before</p>
+          <Card>
+            <div className="divide-y divide-hairline">
+              {data.dateNotes.map((n) => (
+                <Link
+                  key={n.id}
+                  href={`/dates/note?id=${encodeURIComponent(n.id)}`}
+                  className="press flex min-h-16 items-center gap-3 px-5 py-3.5"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-display text-[21px] leading-tight">{n.title || "Untitled"}</span>
+                    {n.steps.length > 0 && (
+                      <span className="mt-1 block truncate text-[14px] text-fog">
+                        {n.steps.map((s) => s.text.replace(/\.$/, "")).join(" · ")}
+                      </span>
+                    )}
+                  </span>
+                  <ChevronRight size={18} strokeWidth={1.75} className="shrink-0 text-fog" aria-hidden />
+                </Link>
+              ))}
+              <button type="button" onClick={addNote} className="press flex min-h-14 w-full items-center gap-2 px-5 text-[15px]">
+                <Plus size={18} strokeWidth={1.75} className="text-fog" /> Add what she loved about a date
+              </button>
+            </div>
+          </Card>
+        </section>
+
+        <div className="mt-9">
+          <Segmented
+            label="Budget"
+            value={tier}
+            onChange={(t) => {
+              setTier(t);
+              setPicked(null);
+            }}
+            options={TIERS}
+          />
         </div>
 
-        <PrimaryButton onClick={surprise}>
-          <Shuffle size={22} /> Surprise me
+        <PrimaryButton onClick={surprise} className="mt-4">
+          <Shuffle size={20} strokeWidth={1.75} /> Surprise me
         </PrimaryButton>
 
         {pick && (
-          <div className="mt-4" aria-live="polite">
-            <p className="mb-2 px-1 text-[13px] font-semibold uppercase tracking-[0.14em] text-rose">
-              {blockFor(now) === "night" ? "Tomorrow could be" : blockFor(now) === "evening" ? "Tonight could be" : "How about"}
-            </p>
+          <div className="mt-6" aria-live="polite">
+            <p className="label mb-3 px-1">{pickLabel}</p>
             <IdeaCard idea={pick} featured onEdit={() => setDraft(pick)} />
           </div>
         )}
@@ -88,11 +117,9 @@ export default function DatesPage() {
             .map((d) => (
               <IdeaCard key={d.id} idea={d} onEdit={() => setDraft(d)} />
             ))}
-          {list.length === 0 && (
-            <p className="px-1 text-[17px] text-cocoa/75">No ideas here yet. Add the first one.</p>
-          )}
-          <OutlineButton onClick={() => setDraft({ id: uid(), tier, idea: "", dress: "Casual cute", backup: "" })}>
-            <Plus size={22} /> Add a date idea
+          {list.length === 0 && <p className="px-1 text-[16px] text-fog">No ideas here yet. Add the first one.</p>}
+          <OutlineButton onClick={() => setDraft({ id: uid(), tier, idea: "", dress: "Casual cute", backup: "" })} className="!mt-6">
+            <Plus size={20} strokeWidth={1.75} className="text-fog" /> Add a date idea
           </OutlineButton>
         </div>
       </div>
@@ -118,33 +145,29 @@ export default function DatesPage() {
 
 function IdeaCard({ idea, featured, onEdit }: { idea: DateIdea; featured?: boolean; onEdit: () => void }) {
   return (
-    <article
-      className={`rounded-[24px] px-5 py-5 ${featured ? "cheetah cheetah-corner border-2 border-rose bg-blush" : "bg-blush"}`}
-    >
+    <article className={`rounded-[22px] px-5 py-5 ${featured ? "raised-hi" : "raised"}`}>
       <div className="flex items-start gap-3">
-        <p className={`flex-1 font-display leading-[1.15] font-semibold ${featured ? "text-[26px]" : "text-[21px]"}`}>
-          {idea.idea || "Untitled idea"}
-        </p>
+        <p className={`flex-1 font-display leading-[1.12] ${featured ? "text-[28px]" : "text-[22px]"}`}>{idea.idea || "Untitled idea"}</p>
         <button
           type="button"
           onClick={onEdit}
           aria-label="Edit this idea"
-          className="press -mr-2 -mt-1 flex size-11 shrink-0 items-center justify-center rounded-full text-cocoa/75"
+          className="press -mt-1.5 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-full text-fog"
         >
-          <Pencil size={20} />
+          <Pencil size={18} strokeWidth={1.75} />
         </button>
       </div>
-      <dl className="mt-4 space-y-2 border-t border-dashed border-mocha/35 pt-4 text-[16px] leading-snug">
+      <dl className="mt-4 space-y-2.5 border-t border-hairline pt-4 text-[15px] leading-snug">
         <div className="flex gap-3">
-          <dt className="flex shrink-0 items-center gap-1.5 font-semibold">
-            <Shirt size={18} className="text-rose" aria-hidden /> Wear
+          <dt className="flex w-[84px] shrink-0 items-center gap-2 text-fog">
+            <Shirt size={16} strokeWidth={1.75} aria-hidden /> Wear
           </dt>
           <dd>{idea.dress}</dd>
         </div>
         {idea.backup && (
           <div className="flex gap-3">
-            <dt className="flex shrink-0 items-center gap-1.5 self-start font-semibold">
-              <Umbrella size={18} className="text-rose" aria-hidden /> Backup
+            <dt className="flex w-[84px] shrink-0 items-center gap-2 self-start text-fog">
+              <Umbrella size={16} strokeWidth={1.75} aria-hidden /> Backup
             </dt>
             <dd>{idea.backup}</dd>
           </div>

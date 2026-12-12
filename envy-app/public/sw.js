@@ -1,7 +1,10 @@
 // Envy service worker: lets the home-screen app open without a connection.
 // Bump CACHE when the caching strategy changes; page content updates on its own.
-const CACHE = "envy-v1";
-const SHELL = ["/", "/today", "/situations", "/situations/view", "/reminders", "/dates", "/loves", "/backup"];
+const CACHE = "envy-v2";
+const SHELL = [
+  "/", "/today", "/situations", "/situations/view", "/guide", "/guide/view",
+  "/reminders", "/dates", "/dates/note", "/loves", "/backup",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

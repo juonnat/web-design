@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Download, RotateCcw, Upload } from "lucide-react";
-import { Blank, OutlineButton, PageHeader, PrimaryButton } from "@/components/ui";
+import { Download, KeyRound, RotateCcw, Upload } from "lucide-react";
+import { Blank, OutlineButton, PageHeader, PrimaryButton, SectionTitle } from "@/components/ui";
+import { lockState } from "@/lib/lock";
 import { deliverFile } from "@/lib/files";
 import { useNow } from "@/lib/hooks";
 import { normalize, save, useData } from "@/lib/store";
@@ -54,38 +55,54 @@ export default function BackupPage() {
   return (
     <main className="pb-safe">
       <PageHeader kicker="Keep it safe" title="Backup" />
-      <div className="space-y-4 px-4">
-        <p className="px-1 text-[18px] leading-relaxed">
-          Everything lives on this phone only. Export a backup now and then, and before you switch phones or delete the
-          app.
-        </p>
-        <PrimaryButton onClick={exportJson}>
-          <Download size={22} /> Export backup
-        </PrimaryButton>
-        <OutlineButton onClick={() => fileRef.current?.click()}>
-          <Upload size={20} /> Restore from a backup
-        </OutlineButton>
-        <input
-          ref={fileRef}
-          type="file"
-          accept="application/json,.json"
-          className="hidden"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            e.target.value = "";
-            if (f) void importJson(f);
-          }}
-        />
-        {msg && (
-          <p role="status" className="rounded-[18px] bg-blush px-5 py-4 text-[17px]">
-            {msg}
+      <div className="px-4">
+        <section>
+          <SectionTitle>Your data</SectionTitle>
+          <p className="mb-5 px-1 text-[15px] leading-relaxed text-fog">
+            Your edits live on this phone only. Export a backup now and then, and before you switch phones or delete the
+            app. The file isn&apos;t protected by your passcode, so keep it somewhere private.
           </p>
-        )}
-        <div className="pt-10">
-          <OutlineButton onClick={reset}>
-            <RotateCcw size={20} /> Reset to starting content
+          <div className="space-y-3">
+            <PrimaryButton onClick={exportJson}>
+              <Download size={20} strokeWidth={1.75} /> Export backup
+            </PrimaryButton>
+            <OutlineButton onClick={() => fileRef.current?.click()}>
+              <Upload size={18} strokeWidth={1.75} className="text-fog" /> Restore from a backup
+            </OutlineButton>
+          </div>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (f) void importJson(f);
+            }}
+          />
+          {msg && (
+            <p role="status" className="raised mt-4 rounded-[18px] px-5 py-4 text-[15px]">
+              {msg}
+            </p>
+          )}
+        </section>
+
+        <section className="mt-12">
+          <SectionTitle>Passcode</SectionTitle>
+          <p className="mb-5 px-1 text-[15px] leading-relaxed text-fog">
+            Envy locks when it opens and after a minute in the background.
+          </p>
+          <OutlineButton onClick={() => lockState.requestChange()}>
+            <KeyRound size={18} strokeWidth={1.75} className="text-fog" /> Change passcode
           </OutlineButton>
-        </div>
+        </section>
+
+        <section className="mt-12 border-t border-hairline pt-6">
+          <OutlineButton onClick={reset} className="border-transparent text-fog">
+            <RotateCcw size={18} strokeWidth={1.75} /> Reset to starting content
+          </OutlineButton>
+        </section>
       </div>
     </main>
   );

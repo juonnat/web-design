@@ -42,7 +42,7 @@ export default function LovesPage() {
                       aria-label="What she loves"
                       placeholder="What she loves"
                       onChange={(e) => patch(l.id, { text: e.target.value })}
-                      className="min-h-11 w-full rounded-[12px] bg-white/80 px-3 py-2 font-semibold outline-none focus:outline-2 focus:outline-rose"
+                      className="min-h-11 w-full rounded-[12px] border border-hairline bg-ink px-3 py-2 font-medium outline-none focus:border-fog"
                     />
                     <textarea
                       value={l.note}
@@ -50,7 +50,7 @@ export default function LovesPage() {
                       placeholder="Details (optional)"
                       rows={Math.max(1, Math.ceil(l.note.length / 34))}
                       onChange={(e) => patch(l.id, { note: e.target.value })}
-                      className="min-h-11 w-full resize-none rounded-[12px] bg-white/80 px-3 py-2 text-[16px] outline-none focus:outline-2 focus:outline-rose"
+                      className="min-h-11 w-full resize-none rounded-[12px] border border-hairline bg-ink px-3 py-2 text-[16px] outline-none focus:border-fog"
                     />
                   </div>
                   <IconBtn label="Move up" onClick={() => move(i, -1)} disabled={i === 0}>
@@ -64,13 +64,13 @@ export default function LovesPage() {
                   </IconBtn>
                 </div>
               ) : (
-                <div key={l.id} className="flex gap-4 px-5 py-4">
-                  <span className="pt-1 font-display text-[15px] font-semibold text-rose tabular-nums" aria-hidden>
+                <div key={l.id} className="flex gap-4 px-5 py-[18px]">
+                  <span className="pt-[5px] font-mono text-[13px] text-fog tabular-nums" aria-hidden>
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <div>
-                    <p className="text-[19px] leading-snug font-semibold">{l.text}</p>
-                    {l.note && <p className="mt-1 text-[16px] leading-snug text-cocoa/75">{l.note}</p>}
+                    <p className="font-display text-[22px] leading-[1.15]">{l.text}</p>
+                    {l.note && <p className="mt-1.5 text-[15px] leading-snug text-fog">{l.note}</p>}
                   </div>
                 </div>
               ),
@@ -80,14 +80,14 @@ export default function LovesPage() {
             <button
               type="button"
               onClick={() => setLoves((l) => [...l, { id: uid(), text: "", note: "" }])}
-              className="press flex min-h-14 w-full items-center gap-2 border-t border-dashed border-mocha/30 px-4 text-[17px] font-semibold text-rose"
+              className="press flex min-h-14 w-full items-center gap-2 border-t border-hairline px-5 text-[15px] text-bone"
             >
-              <Plus size={22} /> Add something she loves
+              <Plus size={18} strokeWidth={1.75} className="text-fog" /> Add something she loves
             </button>
           )}
         </Card>
         {data.loves.length === 0 && !editing && (
-          <p className="mt-4 px-1 text-[17px] text-cocoa/75">The list is empty. Tap Edit to start it.</p>
+          <p className="mt-4 px-1 text-[17px] text-fog">The list is empty. Tap Edit to start it.</p>
         )}
       </div>
     </main>

@@ -43,6 +43,9 @@ export const BLOCK_THIS: Record<Block, string> = {
   night: "Tonight",
 };
 
+/** Whose playbook this is; used in the greeting. */
+export const OWNER = "Juju";
+
 interface Greeting {
   hello: string;
   line: string;
@@ -54,24 +57,24 @@ export function greeting(d: Date): Greeting {
   const h = d.getHours();
 
   if (h < 5) {
-    return { hello: "Still up?", line: "Get some sleep. She'll want you rested tomorrow." };
+    return { hello: `Still up, ${OWNER}?`, line: "Get some sleep. She'll want you rested tomorrow." };
   }
   const lines: Record<Block, Record<DayKind, Greeting>> = {
     morning: {
-      weekday: { hello: "Good morning.", line: "Up before her. Set the day up soft." },
-      weekend: { hello: "Good morning.", line: "No alarms, no rushing. Today is ours." },
+      weekday: { hello: `Good morning, ${OWNER}.`, line: "Up before her. Set the day up soft." },
+      weekend: { hello: `Good morning, ${OWNER}.`, line: "No alarms, no rushing. Today is ours." },
     },
     afternoon: {
-      weekday: { hello: "Good afternoon.", line: "She's working. Let her feel you're with her anyway." },
-      weekend: { hello: "Good afternoon.", line: "Make tonight's plan now, and the backup with it." },
+      weekday: { hello: `Good afternoon, ${OWNER}.`, line: "She's working. Let her feel you're with her anyway." },
+      weekend: { hello: `Good afternoon, ${OWNER}.`, line: "Make tonight's plan now, and the backup with it." },
     },
     evening: {
-      weekday: { hello: "Good evening.", line: "Fed, rested, cozy, in that order." },
-      weekend: { hello: "Good evening.", line: "Time to make this afternoon's plan happen." },
+      weekday: { hello: `Good evening, ${OWNER}.`, line: "Fed, rested, cozy, in that order." },
+      weekend: { hello: `Good evening, ${OWNER}.`, line: "Time to make this afternoon's plan happen." },
     },
     night: {
-      weekday: { hello: "Tonight.", line: "Wind down together. Settle tomorrow before you sleep." },
-      weekend: { hello: "Tonight.", line: "Slow night. Nothing to rush." },
+      weekday: { hello: `Good night, ${OWNER}.`, line: "Wind down together. Settle tomorrow before you sleep." },
+      weekend: { hello: `Good night, ${OWNER}.`, line: "Slow night. Nothing to rush." },
     },
   };
   return lines[block][kind];

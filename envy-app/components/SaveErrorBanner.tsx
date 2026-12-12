@@ -7,9 +7,9 @@ export function SaveErrorBanner() {
   const err = useSaveError();
   if (!err) return null;
   return (
-    <div role="alert" className="pt-safe border-b border-dashed border-rose bg-blush px-5 pb-3 text-[15px] leading-snug">
+    <div role="alert" className="pt-safe raised border-t-2 border-rose px-5 pb-4 text-[15px] leading-snug">
       {err}{" "}
-      <Link href="/backup" className="font-semibold text-rose underline underline-offset-2">
+      <Link href="/backup" className="font-medium text-bone underline underline-offset-4">
         Back up
       </Link>
     </div>
