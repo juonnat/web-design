@@ -1,12 +1,14 @@
+import { seedAnswers } from "./answers-seed";
 import type { AppData, DateIdea, Item, Love, Reminder, Situation } from "./types";
 
 // Seed ids are fixed strings so "reset to starting content" is deterministic,
 // today's checkmarks survive a reload, and migrate() in store.ts can tell which
 // built-in items a phone already has. Content added after the first release
-// uses ids starting with "v2-"; never renumber an existing id.
+// uses ids starting with "v<N>-", where N is the CONTENT_VERSION that introduced
+// it (v2-, v3-, ...); never renumber an existing id.
 
 /** Bump when new built-in content is added, so existing phones receive it once. */
-export const CONTENT_VERSION = 2;
+export const CONTENT_VERSION = 3;
 
 const it = (id: string, text: string): Item => ({ id, text });
 const items = (prefix: string, texts: string[]): Item[] =>
@@ -82,6 +84,7 @@ export function seedData(): AppData {
     situations: situations(),
     guide: guide(),
     dateNotes: dateNotes(),
+    answers: seedAnswers(),
 
     checklist: [
       ...items("cl", [

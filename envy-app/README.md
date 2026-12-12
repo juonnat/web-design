@@ -25,9 +25,10 @@ Import the repo in Vercel and set **Root Directory** to `envy-app`. No environme
 - **Passcode:** six digits, set on first open. Stored only as a salted PBKDF2-SHA256 hash in
   localStorage. It locks the app on this phone; it does not encrypt data, and the built-in starting
   content (`lib/seed.ts`) is public in this repo and on the site.
-- **Adding built-in content:** add items to `lib/seed.ts` with a new id prefix (e.g. `v3-`), bump
-  `CONTENT_VERSION`, and teach `migrate()` in `lib/store.ts` that prefix. Existing phones then receive
-  the new items once, in place, without losing their edits.
+- **Adding built-in content:** bump `CONTENT_VERSION` in `lib/seed.ts` and give each new item an id
+  starting with `v<that number>-` (e.g. `v4-`). Existing phones receive them once, in place, without
+  losing their edits (`migrate()` in `lib/store.ts`).
+- **Her Answers** (`lib/answers-seed.ts`) are her replies kept word for word: never correct them.
 - **Fonts:** Instrument Serif (headlines), Geist (interface), Geist Mono (numbers), via `next/font`.
   The app icon fetches Instrument Serif at build time and falls back to a plain serif if offline.
 - **Design:** ink navy, warm Bone type, one deep-rose accent for progress, checked states and the one

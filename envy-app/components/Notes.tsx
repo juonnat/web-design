@@ -21,11 +21,14 @@ export function NoteList({
   viewPath,
   title,
   kicker,
+  intro,
 }: {
   collection: NoteCollection;
   viewPath: string;
   title: string;
   kicker: string;
+  /** Optional content shown above the list. */
+  intro?: React.ReactNode;
 }) {
   const [data, update] = useData();
   const router = useRouter();
@@ -41,6 +44,7 @@ export function NoteList({
   return (
     <main className="pb-safe">
       <PageHeader kicker={kicker} title={title} />
+      {intro}
       <div className="space-y-3 px-4">
         {list.map((s) => (
           <NoteRow key={s.id} note={s} href={`${viewPath}?id=${encodeURIComponent(s.id)}`} />

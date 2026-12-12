@@ -65,6 +65,13 @@ export interface Love {
   note: string;
 }
 
+/** A question I asked her and her answer, kept word for word. */
+export interface Answer {
+  id: string;
+  question: string;
+  answer: string;
+}
+
 export interface Checks {
   /** Local date "YYYY-MM-DD" the ids below belong to; anything older is ignored */
   date: string;
@@ -80,6 +87,7 @@ export interface AppData {
   situations: Situation[];
   guide: Situation[];
   dateNotes: Situation[];
+  answers: Answer[];
   checklist: Item[];
   reminders: Reminder[];
   drinks: Item[];

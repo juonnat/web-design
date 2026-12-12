@@ -55,6 +55,7 @@ export function normalize(raw: unknown): AppData {
     situations: notes(pickArr("situations")),
     guide: notes(pickArr("guide")),
     dateNotes: notes(pickArr("dateNotes")),
+    answers: pickArr("answers"),
     checklist: pickArr("checklist"),
     reminders: pickArr("reminders"),
     drinks: pickArr("drinks"),
@@ -94,24 +95,29 @@ function mergeNew<T extends { id: string }>(mine: T[], seed: T[], isNew: (id: st
 function migrate(d: AppData): AppData {
   if (d.contentVersion >= CONTENT_VERSION) return d;
   const seed = seedData();
-  const v2 = (id: string) => id.startsWith("v2-");
+  // An item is new to this phone if its "v<N>-" prefix is newer than the phone's stored content.
+  const isNew = (id: string) => {
+    const m = /^v(\d+)-/.exec(id);
+    return !!m && Number(m[1]) > d.contentVersion;
+  };
   const routine = { ...d.routine };
   for (const kind of ["weekday", "weekend"] as const) {
     routine[kind] = { ...routine[kind] };
     for (const b of ["morning", "afternoon", "evening", "night"] as const) {
-      routine[kind][b] = mergeNew(routine[kind][b], seed.routine[kind][b], v2);
+      routine[kind][b] = mergeNew(routine[kind][b], seed.routine[kind][b], isNew);
     }
   }
   return {
     ...d,
     contentVersion: CONTENT_VERSION,
     routine,
-    situations: mergeNew(d.situations, seed.situations, v2),
-    guide: mergeNew(d.guide, seed.guide, v2),
-    dateNotes: mergeNew(d.dateNotes, seed.dateNotes, v2),
-    checklist: mergeNew(d.checklist, seed.checklist, v2),
-    dates: mergeNew(d.dates, seed.dates, v2),
-    loves: mergeNew(d.loves, seed.loves, v2),
+    situations: mergeNew(d.situations, seed.situations, isNew),
+    guide: mergeNew(d.guide, seed.guide, isNew),
+    dateNotes: mergeNew(d.dateNotes, seed.dateNotes, isNew),
+    answers: mergeNew(d.answers, seed.answers, isNew),
+    checklist: mergeNew(d.checklist, seed.checklist, isNew),
+    dates: mergeNew(d.dates, seed.dates, isNew),
+    loves: mergeNew(d.loves, seed.loves, isNew),
   };
 }
 
